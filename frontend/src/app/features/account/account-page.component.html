@@ -1,0 +1,98 @@
+<section class="account-page panel">
+  <div class="account-header">
+    <div>
+      <h2>Tu cuenta</h2>
+      <p>Consulta los datos actuales de tu perfil dentro de la plataforma.</p>
+    </div>
+    <button type="button" class="ghost-button" (click)="loadAccount()">Actualizar</button>
+  </div>
+
+  <div *ngIf="loading" class="account-loading">
+    <div class="account-skeleton account-skeleton--hero"></div>
+    <div class="account-skeleton-grid">
+      <div class="account-skeleton"></div>
+      <div class="account-skeleton"></div>
+      <div class="account-skeleton"></div>
+      <div class="account-skeleton"></div>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && error" class="account-error">
+    <strong>No fue posible cargar tu cuenta.</strong>
+    <span>{{ error }}</span>
+  </div>
+
+  <div *ngIf="!loading && user" class="account-grid">
+    <article class="account-hero card-panel">
+      <div class="account-avatar">{{ initials }}</div>
+      <div class="account-hero__content">
+        <div class="account-kicker">Perfil del usuario</div>
+        <h3>{{ fullName }}</h3>
+        <p>{{ user.email }}</p>
+        <div class="account-role-list">
+          <span *ngFor="let role of user.roles" class="role-chip">{{ role }}</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="card-panel">
+      <h3>Datos personales</h3>
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="label">Nombres</span>
+          <strong>{{ user.firstName || '-' }}</strong>
+        </div>
+        <div class="info-item">
+          <span class="label">Apellidos</span>
+          <strong>{{ user.lastName || '-' }}</strong>
+        </div>
+        <div class="info-item">
+          <span class="label">Correo</span>
+          <strong>{{ user.email || '-' }}</strong>
+        </div>
+        <div class="info-item">
+          <span class="label">Telefono</span>
+          <strong>{{ user.phone || 'No registrado' }}</strong>
+        </div>
+      </div>
+    </article>
+
+    <article class="card-panel">
+      <h3>Preferencias</h3>
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="label">Moneda preferida</span>
+          <strong>{{ user.preferredCurrency || '-' }}</strong>
+        </div>
+        <div class="info-item">
+          <span class="label">Zona horaria</span>
+          <strong>{{ user.timeZone || '-' }}</strong>
+        </div>
+        <div class="info-item">
+          <span class="label">Estado</span>
+          <strong>{{ user.status || '-' }}</strong>
+        </div>
+        <div class="info-item">
+          <span class="label">Usuario principal asociado</span>
+          <strong>{{ user.primaryUserId || 'No aplica' }}</strong>
+        </div>
+      </div>
+    </article>
+
+    <article class="card-panel">
+      <h3>Acceso</h3>
+      <div class="info-grid info-grid--single">
+        <div class="info-item">
+          <span class="label">Roles</span>
+          <div class="account-role-list account-role-list--compact">
+            <span *ngFor="let role of user.roles" class="role-chip">{{ role }}</span>
+          </div>
+        </div>
+        <div class="info-item">
+          <span class="label">Id de usuario</span>
+          <strong class="mono">{{ user.id }}</strong>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>

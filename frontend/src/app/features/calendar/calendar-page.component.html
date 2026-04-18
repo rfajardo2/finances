@@ -1,0 +1,104 @@
+<section class="page-grid calendar-page-layout">
+  <article class="panel span-2 calendar-panel">
+    <div class="panel-heading compact">
+      <div>
+        <h2>Calendario financiero</h2>
+        <p>Visualiza el mes completo y revisa el recuento diario de ingresos y egresos.</p>
+      </div>
+    </div>
+
+    <div class="calendar-toolbar">
+      <button type="button" class="ghost-btn" (click)="goToCurrentMonth()">Hoy</button>
+      <div class="calendar-nav">
+        <button type="button" class="icon-btn" (click)="previousMonth()" aria-label="Mes anterior">&#8249;</button>
+        <h3>{{ monthTitle }}</h3>
+        <button type="button" class="icon-btn" (click)="nextMonth()" aria-label="Mes siguiente">&#8250;</button>
+      </div>
+    </div>
+
+    <div class="calendar-weekdays">
+      <span *ngFor="let dayName of weekDays">{{ dayName }}</span>
+    </div>
+
+    <div class="calendar-grid" *ngIf="!isLoading">
+      <button
+        type="button"
+        class="calendar-cell"
+        *ngFor="let day of calendarDays; trackBy: trackByIso"
+        [class.other-month]="!day.isCurrentMonth"
+        [class.today]="day.isToday"
+        [class.selected]="day.isoDate === selectedDayIso"
+        [class.future-day]="day.isFuture && !day.isToday"
+        (click)="selectDay(day)">
+        <div class="calendar-cell__header">
+          <span class="calendar-cell__day-number">{{ day.date.getDate() }}</span>
+          <span class="calendar-cell__badge" *ngIf="day.events.length">{{ day.events.length }}</span>
+        </div>
+
+        <div class="calendar-cell__counts">
+          <div class="count-pill income" *ngIf="day.incomeCount > 0">
+            <span>Ingresos</span>
+            <strong>{{ day.incomeCount }}</strong>
+          </div>
+          <div class="count-pill expense" *ngIf="day.expenseCount > 0">
+            <span>Egresos</span>
+            <strong>{{ day.expenseCount }}</strong>
+          </div>
+        </div>
+      </button>
+    </div>
+
+    <div class="calendar-grid loading-grid" *ngIf="isLoading">
+      <div class="calendar-cell skeleton" *ngFor="let skeleton of [1,2,3,4,5,6,7,8,9,10,11,12,13,14]">
+        <div class="skeleton-line short"></div>
+        <div class="skeleton-line"></div>
+        <div class="skeleton-line"></div>
+      </div>
+    </div>
+  </article>
+
+  <aside class="panel day-detail-panel">
+    <div class="panel-heading compact">
+      <div>
+        <h3>Detalle del dia</h3>
+        <p *ngIf="selectedDay">{{ selectedDay.isoDate }}</p>
+      </div>
+    </div>
+
+    <div *ngIf="selectedDay as day; else noDaySelected" class="day-detail">
+      <div class="day-metrics">
+        <div class="metric-chip income">
+          <span>Ingresos</span>
+          <strong>{{ day.incomeCount }}</strong>
+          <small>{{ formatCurrency(day.incomeTotal) }}</small>
+        </div>
+        <div class="metric-chip expense">
+          <span>Egresos</span>
+          <strong>{{ day.expenseCount }}</strong>
+          <small>{{ formatCurrency(day.expenseTotal) }}</small>
+        </div>
+      </div>
+
+      <div class="day-events" *ngIf="day.events.length; else emptyDay">
+        <article class="day-event-card" *ngFor="let event of day.events" [class.income]="event.movementType === 'Income'" [class.expense]="event.movementType === 'Expense'">
+          <div class="day-event-card__topline">
+            <span class="source-chip" [class.income]="event.movementType === 'Income'" [class.expense]="event.movementType === 'Expense'">
+              {{ event.movementType === 'Income' ? 'Ingreso' : 'Egreso' }}
+            </span>
+            <strong>{{ formatCurrency(event.amount) }}</strong>
+          </div>
+          <h4>{{ event.title }}</h4>
+          <small>{{ event.status }}</small>
+        </article>
+      </div>
+    </div>
+  </aside>
+</section>
+
+<ng-template #emptyDay>
+  <div class="empty-state">No hay movimientos para este dia.</div>
+</ng-template>
+
+<ng-template #noDaySelected>
+  <div class="empty-state">Selecciona un dia del calendario para ver el detalle.</div>
+</ng-template>

@@ -1,0 +1,99 @@
+﻿<div class="shell" [class.shell-collapsed]="sidebarCollapsed">
+  <aside class="sidebar" [class.sidebar-collapsed]="sidebarCollapsed">
+    <div>
+      <div class="sidebar-header">
+        <div class="sidebar-brand-row">
+          <img class="sidebar-logo" src="assets/brand/iconoFinance.png" alt="Finances Platform" />
+          <button type="button" class="sidebar-collapse-btn" (click)="toggleSidebar()" [attr.aria-label]="sidebarCollapsed ? 'Expandir menu' : 'Colapsar menu'">
+            {{ sidebarCollapsed ? '›' : '‹' }}
+          </button>
+        </div>
+
+        <button type="button" class="theme-switch theme-switch--sidebar" (click)="toggleTheme()" [attr.aria-pressed]="isLightMode" [class.theme-switch--collapsed]="sidebarCollapsed">
+          <span class="theme-switch__track" [class.light]="isLightMode">
+            <span class="theme-switch__thumb"></span>
+          </span>
+          <span class="theme-switch__label" *ngIf="!sidebarCollapsed">{{ isLightMode ? 'Modo claro' : 'Modo oscuro' }}</span>
+        </button>
+      </div>
+
+      <nav>
+        <a *ngFor="let item of primaryMenu" [routerLink]="item.route" routerLinkActive="active" [attr.title]="sidebarCollapsed ? item.label : null">
+          <span class="nav-icon">{{ item.icon }}</span>
+          <span class="nav-label" *ngIf="!sidebarCollapsed">{{ item.label }}</span>
+        </a>
+
+        <div class="nav-group" [class.open]="incomesExpanded" [class.active-group]="isIncomesSectionActive" [class.collapsed-group]="sidebarCollapsed">
+          <button type="button" class="nav-toggle" (click)="toggleIncomesMenu()" [attr.title]="sidebarCollapsed ? 'Ingresos' : null">
+            <span class="nav-toggle__main">
+              <span class="nav-icon nav-icon--income">↑</span>
+              <span class="nav-label" *ngIf="!sidebarCollapsed">Ingresos</span>
+            </span>
+            <span class="nav-chevron" *ngIf="!sidebarCollapsed">{{ incomesExpanded ? 'v' : '>' }}</span>
+          </button>
+
+          <div class="nav-submenu" *ngIf="incomesExpanded && !sidebarCollapsed">
+            <a *ngFor="let item of incomesMenu" [routerLink]="item.route" routerLinkActive="active">
+              <span class="nav-submenu-icon">{{ item.icon }}</span>
+              <span>{{ item.label }}</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="nav-group" [class.open]="expensesExpanded" [class.active-group]="isExpensesSectionActive" [class.collapsed-group]="sidebarCollapsed">
+          <button type="button" class="nav-toggle" (click)="toggleExpensesMenu()" [attr.title]="sidebarCollapsed ? 'Egresos' : null">
+            <span class="nav-toggle__main">
+              <span class="nav-icon nav-icon--expense">↓</span>
+              <span class="nav-label" *ngIf="!sidebarCollapsed">Egresos</span>
+            </span>
+            <span class="nav-chevron" *ngIf="!sidebarCollapsed">{{ expensesExpanded ? 'v' : '>' }}</span>
+          </button>
+
+          <div class="nav-submenu" *ngIf="expensesExpanded && !sidebarCollapsed">
+            <a *ngFor="let item of expensesMenu" [routerLink]="item.route" routerLinkActive="active">
+              <span class="nav-submenu-icon">{{ item.icon }}</span>
+              <span>{{ item.label }}</span>
+            </a>
+          </div>
+        </div>
+
+        <div *ngIf="isAdministrator" class="nav-group" [class.open]="settingsExpanded" [class.active-group]="isSettingsSectionActive" [class.collapsed-group]="sidebarCollapsed">
+          <button type="button" class="nav-toggle" (click)="toggleSettingsMenu()" [attr.title]="sidebarCollapsed ? 'Configuracion' : null">
+            <span class="nav-toggle__main">
+              <span class="nav-icon">⚙</span>
+              <span class="nav-label" *ngIf="!sidebarCollapsed">Configuracion</span>
+            </span>
+            <span class="nav-chevron" *ngIf="!sidebarCollapsed">{{ settingsExpanded ? 'v' : '>' }}</span>
+          </button>
+
+          <div class="nav-submenu" *ngIf="settingsExpanded && !sidebarCollapsed">
+            <a *ngFor="let item of settingsMenu" [routerLink]="item.route" routerLinkActive="active">
+              <span class="nav-submenu-icon">{{ item.icon }}</span>
+              <span>{{ item.label }}</span>
+            </a>
+          </div>
+        </div>
+      </nav>
+    </div>
+
+    <button class="ghost" (click)="logout()" [attr.title]="sidebarCollapsed ? 'Cerrar sesion' : null">
+      <span class="nav-icon">⎋</span>
+      <span *ngIf="!sidebarCollapsed">Cerrar sesion</span>
+    </button>
+  </aside>
+
+  <main class="content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div>
+          <h1>Finances Platform</h1>
+          <p>Control financiero</p>
+        </div>
+      </div>
+      <button type="button" class="profile profile-button" (click)="goToAccount()" title="Abrir tu cuenta">
+        {{ authService.getSession()?.fullName || 'Usuario' }}
+      </button>
+    </header>
+    <router-outlet></router-outlet>
+  </main>
+</div>

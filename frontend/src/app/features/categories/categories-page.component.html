@@ -1,0 +1,49 @@
+<section class="page-grid split-two">
+  <article class="panel">
+    <h2>Categorias</h2>
+    <form [formGroup]="form" (ngSubmit)="save()" class="form-grid">
+      <label>Tipo<select formControlName="type"><option value="income">Ingreso</option><option value="expense">Egreso</option></select></label>
+      <label>Nombre<input formControlName="name"></label>
+      <label>Descripcion<input formControlName="description"></label>
+      <label>
+        Color
+        <div class="color-field">
+          <input class="color-picker" formControlName="color" type="color" aria-label="Seleccionar color">
+          <input class="color-code" formControlName="color" type="text" placeholder="#0ea5e9">
+          <span class="color-preview" [style.background]="form.get('color')?.value"></span>
+        </div>
+      </label>
+      <button type="submit">Guardar</button>
+    </form>
+  </article>
+  <article class="panel">
+    <h3>Ingreso</h3>
+    <div class="list">
+      <div class="list-row category-row" *ngFor="let item of incomeCategories" [style.--category-color]="item.color || '#0ea5e9'">
+        <div class="category-meta">
+          <span class="category-dot"></span>
+          <div>
+            <span class="category-name">{{ item.name }}</span>
+            <small>{{ item.description }}</small>
+          </div>
+        </div>
+        <span class="category-chip">{{ item.color || '#0EA5E9' }}</span>
+      </div>
+    </div>
+  </article>
+  <article class="panel">
+    <h3>Egreso</h3>
+    <div class="list">
+      <div class="list-row category-row" *ngFor="let item of expenseCategories" [style.--category-color]="item.color || '#f97316'">
+        <div class="category-meta">
+          <span class="category-dot"></span>
+          <div>
+            <span class="category-name">{{ item.name }}</span>
+            <small>{{ item.description }}</small>
+          </div>
+        </div>
+        <span class="category-chip">{{ item.color || '#F97316' }}</span>
+      </div>
+    </div>
+  </article>
+</section>

@@ -1,0 +1,269 @@
+﻿<section class="dashboard-page">
+  <section class="panel dashboard-filter-panel">
+    <div>
+      <span class="eyebrow">Periodo de consulta</span>
+      <h3>Dashboard por rango</h3>
+      <p>Por defecto se carga el mes actual. Puedes modificar las fechas para analizar otro periodo.</p>
+    </div>
+
+    <div class="dashboard-filters">
+      <label>
+        Fecha inicio
+        <input type="date" [(ngModel)]="startDate" (change)="onDateRangeChange()">
+      </label>
+      <label>
+        Fecha fin
+        <input type="date" [(ngModel)]="endDate" (change)="onDateRangeChange()">
+      </label>
+      <button type="button" class="ghost-action-btn" (click)="resetToCurrentMonth()">Mes actual</button>
+    </div>
+  </section>
+  <article class="panel state-panel" *ngIf="isLoading">
+    <div>
+      <h3>Cargando dashboard</h3>
+      <p>Estamos consultando ingresos, egresos y proximos movimientos.</p>
+    </div>
+    <div class="dashboard-loader"></div>
+  </article>
+
+  <article class="panel state-panel error-panel" *ngIf="!isLoading && errorMessage">
+    <div>
+      <h3>El dashboard no pudo cargar los datos reales</h3>
+      <p>{{ errorMessage }}</p>
+    </div>
+    <button type="button" (click)="loadDashboard()">Reintentar</button>
+  </article>
+
+  <ng-container *ngIf="!isLoading && summary as vm">
+    <section class="executive-hero">
+      <div class="period-carousel">
+        <div class="hero-card dashboard-hero period-slide" [class.projected]="activePeriodCard.isProjected || activePeriodKind === 'projected'" [class.previous]="activePeriodKind === 'previous'">
+          <div class="carousel-floating-controls">
+            <div class="carousel-dots" aria-label="Selector de tarjetas del periodo">
+              <button type="button" *ngFor="let card of periodCards; let index = index" [class.active]="index === activePeriodIndex" [attr.aria-label]="card.title" (click)="selectPeriodCard(index)"></button>
+            </div>
+            <div class="carousel-actions">
+              <button type="button" class="carousel-nav" aria-label="Ver periodo anterior" (click)="previousPeriodCard()">‹</button>
+              <button type="button" class="carousel-nav" aria-label="Ver periodo siguiente" (click)="nextPeriodCard()">›</button>
+            </div>
+          </div>
+          <div class="hero-copy">
+            <span class="eyebrow">{{ activePeriodCard.title }}</span>
+            <h2>{{ activePeriodCard.balance | currency:'COP':'symbol':'1.0-0' }}</h2>
+            <p>{{ activePeriodCard.subtitle }} {{ getPeriodRange(activePeriodCard) }}.</p>
+            <div class="health-row">
+              <span class="health-chip" [class.success]="activePeriodHealthClass === 'success'" [class.info]="activePeriodHealthClass === 'info'" [class.danger]="activePeriodHealthClass === 'danger'">
+                {{ activePeriodHealthLabel }}
+              </span>
+              <small>{{ activePeriodSavingsRatio }}% de ahorro sobre ingresos</small>
+            </div>
+          </div>
+
+          <div class="hero-summary-card">
+            <div>
+              <span>{{ activePeriodCard.isProjected ? 'Ingresos estimados' : 'Ingresos confirmados' }}</span>
+              <strong>{{ activePeriodCard.income | currency:'COP':'symbol':'1.0-0' }}</strong>
+            </div>
+            <div>
+              <span>{{ activePeriodCard.isProjected ? 'Egresos estimados' : 'Egresos confirmados' }}</span>
+              <strong>{{ activePeriodCard.expense | currency:'COP':'symbol':'1.0-0' }}</strong>
+            </div>
+            <div>
+              <span>{{ activePeriodCard.isProjected ? 'Balance estimado' : 'Ahorro confirmado' }}</span>
+              <strong>{{ activePeriodCard.balance | currency:'COP':'symbol':'1.0-0' }}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel financial-gauge-panel">
+        <div class="panel-heading compact">
+          <div>
+            <h3>Ingresos vs egresos</h3>
+            <p>{{ expenseRatio }}% de ingresos comprometidos.</p>
+          </div>
+        </div>
+
+        <div class="comparison-card">
+          <div class="comparison-ratio">
+            <strong>{{ expenseRatio }}%</strong>
+            <span>Gasto confirmado sobre ingresos</span>
+          </div>
+
+          <div class="comparison-bars">
+            <div class="comparison-row income">
+              <div class="comparison-row__label">
+                <span>Ingresos</span>
+                <strong>{{ vm.totalIncome | currency:'COP':'symbol':'1.0-0' }}</strong>
+              </div>
+              <div class="comparison-track">
+                <i [style.width.%]="incomeShareWidth"></i>
+              </div>
+            </div>
+
+            <div class="comparison-row expense">
+              <div class="comparison-row__label">
+                <span>Egresos</span>
+                <strong>{{ vm.totalExpense | currency:'COP':'symbol':'1.0-0' }}</strong>
+              </div>
+              <div class="comparison-track">
+                <i [style.width.%]="expenseShareWidth"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="comparison-footer">
+            <span>Balance</span>
+            <strong>{{ vm.netBalance | currency:'COP':'symbol':'1.0-0' }}</strong>
+          </div>
+        </div>
+
+        <div class="gauge-legend">
+          <span><i class="income-dot"></i> Ingresos</span>
+          <span><i class="expense-dot"></i> Egresos</span>
+        </div>
+      </aside>
+    </section>
+
+    <section class="kpi-strip">
+      <article class="metric-card metric-income">
+        <span class="metric-icon">↑</span>
+        <div>
+          <h3>Ingresos confirmados</h3>
+          <strong>{{ vm.totalIncome | currency:'COP':'symbol':'1.0-0' }}</strong>
+          <small>Presupuestado: {{ vm.pendingIncome | currency:'COP':'symbol':'1.0-0' }}</small>
+        </div>
+      </article>
+
+      <article class="metric-card metric-expense">
+        <span class="metric-icon">↓</span>
+        <div>
+          <h3>Egresos confirmados</h3>
+          <strong>{{ vm.totalExpense | currency:'COP':'symbol':'1.0-0' }}</strong>
+          <small>Presupuestado: {{ vm.pendingExpense | currency:'COP':'symbol':'1.0-0' }}</small>
+        </div>
+      </article>
+
+      <article class="metric-card metric-balance">
+        <span class="metric-icon">=</span>
+        <div>
+          <h3>Balance</h3>
+          <strong>{{ vm.netBalance | currency:'COP':'symbol':'1.0-0' }}</strong>
+          <small>{{ balanceHealthLabel }}</small>
+        </div>
+      </article>
+
+      <article class="metric-card metric-savings">
+        <span class="metric-icon">%</span>
+        <div>
+          <h3>Ahorro confirmado</h3>
+          <strong>{{ vm.savings | currency:'COP':'symbol':'1.0-0' }}</strong>
+          <small>{{ savingsRatio }}% sobre ingresos</small>
+        </div>
+      </article>
+    </section>
+
+    <section class="dashboard-content-grid">
+      <article class="panel trend-panel">
+        <div class="panel-heading compact trend-heading">
+          <div>
+            <h3>Tendencia mensual</h3>
+            <p>Comparativo de ingresos y egresos confirmados por checklist.</p>
+          </div>
+          <div class="chart-legend">
+            <span><i class="income-dot"></i> Ingresos</span>
+            <span><i class="expense-dot"></i> Egresos</span>
+          </div>
+        </div>
+
+        <div class="empty-state" *ngIf="vm.monthlyTrend.length === 0">Aun no hay suficientes datos para mostrar la tendencia mensual.</div>
+        <div class="bars" *ngIf="vm.monthlyTrend.length > 0">
+          <div class="bar" *ngFor="let point of vm.monthlyTrend">
+            <span>{{ point.label }}</span>
+            <div class="bar-columns">
+              <i [style.height.%]="getBarHeight(point.income)" [title]="formatCurrency(point.income)"></i>
+              <b [style.height.%]="getBarHeight(point.expense)" [title]="formatCurrency(point.expense)"></b>
+            </div>
+            <small>{{ formatCurrency(point.income - point.expense) }}</small>
+          </div>
+        </div>
+      </article>
+
+      <aside class="panel movements-panel">
+        <div class="panel-heading compact">
+          <div>
+            <h3>Proximos movimientos</h3>
+            <p>{{ upcomingIncomeCount }} ingresos y {{ upcomingExpenseCount }} egresos presupuestados.</p>
+          </div>
+        </div>
+
+        <div class="movement-summary">
+          <span>Total proyectado</span>
+          <strong>{{ upcomingTotal | currency:'COP':'symbol':'1.0-0' }}</strong>
+        </div>
+
+        <div class="list movement-list" *ngIf="vm.upcomingMovements.length > 0; else emptyMovements">
+          <article class="movement-row" *ngFor="let item of vm.upcomingMovements" [class.income]="item.movementType === 'Income'" [class.expense]="item.movementType === 'Expense'">
+            <div>
+              <span class="source-chip" [class.income]="item.movementType === 'Income'" [class.expense]="item.movementType === 'Expense'">
+                {{ getMovementTypeLabel(item.movementType) }}
+              </span>
+              <h4>{{ item.concept }}</h4>
+              <small>{{ item.scheduledDate }} · {{ getMovementStatusLabel(item.status) }}</small>
+            </div>
+            <strong>{{ item.amount | currency:'COP':'symbol':'1.0-0' }}</strong>
+          </article>
+        </div>
+
+        <ng-template #emptyMovements>
+          <div class="empty-state">No hay movimientos proximos para el periodo actual.</div>
+        </ng-template>
+      </aside>
+    </section>
+
+    <section class="panel movement-detail-panel">
+      <div class="panel-heading compact trend-heading">
+        <div>
+          <span class="eyebrow">Detalle operativo</span>
+          <h3>Movimientos del rango</h3>
+          <p>Ingresos y egresos programados en el periodo seleccionado, con su estado financiero real.</p>
+        </div>
+        <span class="movement-count">{{ movementDetails.length }} movimientos</span>
+      </div>
+
+      <div class="movement-detail-table" *ngIf="movementDetails.length > 0; else emptyMovementDetails">
+        <div class="movement-detail-head">
+          <span>Fecha programada</span>
+          <span>Tipo</span>
+          <span>Concepto</span>
+          <span>Fecha real</span>
+          <span>Estado</span>
+          <span>Valor</span>
+        </div>
+
+        <article class="movement-detail-row" *ngFor="let item of movementDetails" [class.income]="item.movementType === 'Income'" [class.expense]="item.movementType === 'Expense'">
+          <span class="detail-date">{{ item.scheduledDate }}</span>
+          <span class="source-chip" [class.income]="item.movementType === 'Income'" [class.expense]="item.movementType === 'Expense'">
+            {{ getMovementTypeLabel(item.movementType) }}
+          </span>
+          <div class="detail-concept">
+            <strong>{{ item.concept }}</strong>
+            <small *ngIf="item.notes">{{ item.notes }}</small>
+          </div>
+          <span>{{ item.actualDate || 'Sin confirmar' }}</span>
+          <span class="status-pill" [class.confirmed]="item.status === 'Confirmed'" [class.budgeted]="item.status === 'Budgeted'">
+            {{ getMovementStatusLabel(item.status) }}
+          </span>
+          <strong class="detail-amount" [class.income]="item.movementType === 'Income'" [class.expense]="item.movementType === 'Expense'">
+            {{ getMovementSignedAmount(item) | currency:'COP':'symbol':'1.0-0' }}
+          </strong>
+        </article>
+      </div>
+
+      <ng-template #emptyMovementDetails>
+        <div class="empty-state">No hay movimientos programados en el rango seleccionado.</div>
+      </ng-template>
+    </section>
+  </ng-container>
+</section>
+

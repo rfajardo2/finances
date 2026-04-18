@@ -1,0 +1,426 @@
+CREATE DATABASE FinancesPlatformDb;
+GO
+USE FinancesPlatformDb;
+GO
+
+CREATE TABLE Roles (
+    Id UNIQUEIDENTIFIER PRIMARY KEY,
+    Name NVARCHAR(80) NOT NULL UNIQUE,
+    Description NVARCHAR(250) NOT NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    UpdatedAt DATETIME2 NULL,
+    UpdatedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    IsDeleted BIT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE Permissions (
+    Id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+    Code NVARCHAR(100) NOT NULL UNIQUE,
+    Name NVARCHAR(120) NOT NULL,
+    Description NVARCHAR(250) NOT NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    UpdatedAt DATETIME2 NULL,
+    UpdatedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    IsDeleted BIT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE Users (
+    Id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+    FirstName NVARCHAR(120) NOT NULL,
+    LastName NVARCHAR(120) NOT NULL,
+    Email NVARCHAR(180) NOT NULL UNIQUE,
+    Phone NVARCHAR(50) NULL,
+    PasswordHash NVARCHAR(255) NOT NULL,
+    PreferredCurrency CHAR(3) NOT NULL DEFAULT 'COP',
+    TimeZone NVARCHAR(100) NOT NULL DEFAULT 'America/Bogota',
+    Status INT NOT NULL,
+    PrimaryUserId UNIQUEIDENTIFIER NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    UpdatedAt DATETIME2 NULL,
+    UpdatedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    IsDeleted BIT NOT NULL DEFAULT 0,
+    CONSTRAINT FK_Users_PrimaryUser FOREIGN KEY (PrimaryUserId) REFERENCES Users(Id)
+);
+
+CREATE TABLE UserRoles (
+    UserId UNIQUEIDENTIFIER NOT NULL,
+    RoleId UNIQUEIDENTIFIER NOT NULL,
+    PRIMARY KEY (UserId, RoleId),
+    CONSTRAINT FK_UserRoles_Users FOREIGN KEY (UserId) REFERENCES Users(Id),
+    CONSTRAINT FK_UserRoles_Roles FOREIGN KEY (RoleId) REFERENCES Roles(Id)
+);
+
+CREATE TABLE UserPermissions (
+    UserId UNIQUEIDENTIFIER NOT NULL,
+    PermissionId UNIQUEIDENTIFIER NOT NULL,
+    PRIMARY KEY (UserId, PermissionId),
+    CONSTRAINT FK_UserPermissions_Users FOREIGN KEY (UserId) REFERENCES Users(Id),
+    CONSTRAINT FK_UserPermissions_Permissions FOREIGN KEY (PermissionId) REFERENCES Permissions(Id)
+);
+
+CREATE TABLE IncomeCategories (
+    Id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+    OwnerUserId UNIQUEIDENTIFIER NULL,
+    Name NVARCHAR(120) NOT NULL,
+    Description NVARCHAR(250) NOT NULL DEFAULT '',
+    Color NVARCHAR(20) NULL,
+    Icon NVARCHAR(60) NULL,
+    DisplayOrder INT NOT NULL DEFAULT 1,
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    UpdatedAt DATETIME2 NULL,
+    UpdatedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    IsDeleted BIT NOT NULL DEFAULT 0,
+    CONSTRAINT FK_IncomeCategories_Users FOREIGN KEY (OwnerUserId) REFERENCES Users(Id)
+);
+CREATE UNIQUE INDEX IX_IncomeCategories_Owner_Name ON IncomeCategories(OwnerUserId, Name);
+
+CREATE TABLE ExpenseCategories (
+    Id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+    OwnerUserId UNIQUEIDENTIFIER NULL,
+    Name NVARCHAR(120) NOT NULL,
+    Description NVARCHAR(250) NOT NULL DEFAULT '',
+    Color NVARCHAR(20) NULL,
+    Icon NVARCHAR(60) NULL,
+    DisplayOrder INT NOT NULL DEFAULT 1,
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    UpdatedAt DATETIME2 NULL,
+    UpdatedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    IsDeleted BIT NOT NULL DEFAULT 0,
+    CONSTRAINT FK_ExpenseCategories_Users FOREIGN KEY (OwnerUserId) REFERENCES Users(Id)
+);
+CREATE UNIQUE INDEX IX_ExpenseCategories_Owner_Name ON ExpenseCategories(OwnerUserId, Name);
+
+CREATE TABLE ExpenseSubcategories (
+    Id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+    ExpenseCategoryId UNIQUEIDENTIFIER NOT NULL,
+    Name NVARCHAR(120) NOT NULL,
+    Description NVARCHAR(250) NOT NULL DEFAULT '',
+    DisplayOrder INT NOT NULL DEFAULT 1,
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    UpdatedAt DATETIME2 NULL,
+    UpdatedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    IsDeleted BIT NOT NULL DEFAULT 0,
+    CONSTRAINT FK_ExpenseSubcategories_ExpenseCategories FOREIGN KEY (ExpenseCategoryId) REFERENCES ExpenseCategories(Id)
+);
+CREATE UNIQUE INDEX IX_ExpenseSubcategories_Category_Name ON ExpenseSubcategories(ExpenseCategoryId, Name);
+
+CREATE TABLE FinancialAccounts (
+    Id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+    UserId UNIQUEIDENTIFIER NOT NULL,
+    Name NVARCHAR(120) NOT NULL,
+    AccountType NVARCHAR(80) NOT NULL,
+    CurrentBalance DECIMAL(18,2) NOT NULL DEFAULT 0,
+    CurrencyCode CHAR(3) NOT NULL DEFAULT 'COP',
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    UpdatedAt DATETIME2 NULL,
+    UpdatedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    IsDeleted BIT NOT NULL DEFAULT 0,
+    CONSTRAINT FK_FinancialAccounts_Users FOREIGN KEY (UserId) REFERENCES Users(Id)
+);
+
+CREATE TABLE IncomeMethods (
+    Id UNIQUEIDENTIFIER PRIMARY KEY,
+    Name NVARCHAR(120) NOT NULL,
+    Description NVARCHAR(250) NOT NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    UpdatedAt DATETIME2 NULL,
+    UpdatedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    IsDeleted BIT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE PaymentMethods (
+    Id UNIQUEIDENTIFIER PRIMARY KEY,
+    Name NVARCHAR(120) NOT NULL,
+    Description NVARCHAR(250) NOT NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    UpdatedAt DATETIME2 NULL,
+    UpdatedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    IsDeleted BIT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE RecurrenceRules (
+    Id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+    UserId UNIQUEIDENTIFIER NOT NULL,
+    Frequency INT NOT NULL,
+    IntervalValue INT NOT NULL DEFAULT 1,
+    StartDate DATE NOT NULL,
+    EndDate DATE NULL,
+    DayOfMonth SMALLINT NULL,
+    DaysOfWeek NVARCHAR(30) NULL,
+    LastGeneratedAt DATETIME2 NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    UpdatedAt DATETIME2 NULL,
+    UpdatedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    IsDeleted BIT NOT NULL DEFAULT 0,
+    CONSTRAINT FK_RecurrenceRules_Users FOREIGN KEY (UserId) REFERENCES Users(Id)
+);
+
+CREATE TABLE Incomes (
+    Id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+    UserId UNIQUEIDENTIFIER NOT NULL,
+    Type INT NOT NULL,
+    IncomeCategoryId UNIQUEIDENTIFIER NOT NULL,
+    RecurrenceRuleId UNIQUEIDENTIFIER NULL,
+    IncomeMethodId UNIQUEIDENTIFIER NULL,
+    FinancialAccountId UNIQUEIDENTIFIER NULL,
+    Concept NVARCHAR(180) NOT NULL,
+    Description NVARCHAR(400) NOT NULL DEFAULT '',
+    Amount DECIMAL(18,2) NOT NULL,
+    ReceivedAmount DECIMAL(18,2) NOT NULL DEFAULT 0,
+    ScheduledDate DATE NOT NULL,
+    ActualDate DATE NULL,
+    Status INT NOT NULL,
+    IsRecurrent BIT NOT NULL DEFAULT 0,
+    Tags NVARCHAR(250) NOT NULL DEFAULT '',
+    Notes NVARCHAR(500) NOT NULL DEFAULT '',
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    UpdatedAt DATETIME2 NULL,
+    UpdatedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    IsDeleted BIT NOT NULL DEFAULT 0,
+    CONSTRAINT FK_Incomes_Users FOREIGN KEY (UserId) REFERENCES Users(Id),
+    CONSTRAINT FK_Incomes_IncomeCategories FOREIGN KEY (IncomeCategoryId) REFERENCES IncomeCategories(Id),
+    CONSTRAINT FK_Incomes_RecurrenceRules FOREIGN KEY (RecurrenceRuleId) REFERENCES RecurrenceRules(Id),
+    CONSTRAINT FK_Incomes_IncomeMethods FOREIGN KEY (IncomeMethodId) REFERENCES IncomeMethods(Id),
+    CONSTRAINT FK_Incomes_FinancialAccounts FOREIGN KEY (FinancialAccountId) REFERENCES FinancialAccounts(Id)
+);
+CREATE INDEX IX_Incomes_User_ScheduledDate ON Incomes(UserId, ScheduledDate);
+CREATE INDEX IX_Incomes_User_Status ON Incomes(UserId, Status);
+
+CREATE TABLE Expenses (
+    Id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+    UserId UNIQUEIDENTIFIER NOT NULL,
+    Type INT NOT NULL,
+    ExpenseCategoryId UNIQUEIDENTIFIER NOT NULL,
+    ExpenseSubcategoryId UNIQUEIDENTIFIER NULL,
+    RecurrenceRuleId UNIQUEIDENTIFIER NULL,
+    PaymentMethodId UNIQUEIDENTIFIER NULL,
+    FinancialAccountId UNIQUEIDENTIFIER NULL,
+    Concept NVARCHAR(180) NOT NULL,
+    Description NVARCHAR(400) NOT NULL DEFAULT '',
+    Amount DECIMAL(18,2) NOT NULL,
+    PaidAmount DECIMAL(18,2) NOT NULL DEFAULT 0,
+    ScheduledDate DATE NOT NULL,
+    ActualDate DATE NULL,
+    Status INT NOT NULL,
+    Priority INT NOT NULL,
+    IsRecurrent BIT NOT NULL DEFAULT 0,
+    Tags NVARCHAR(250) NOT NULL DEFAULT '',
+    Notes NVARCHAR(500) NOT NULL DEFAULT '',
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    UpdatedAt DATETIME2 NULL,
+    UpdatedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    IsDeleted BIT NOT NULL DEFAULT 0,
+    CONSTRAINT FK_Expenses_Users FOREIGN KEY (UserId) REFERENCES Users(Id),
+    CONSTRAINT FK_Expenses_ExpenseCategories FOREIGN KEY (ExpenseCategoryId) REFERENCES ExpenseCategories(Id),
+    CONSTRAINT FK_Expenses_ExpenseSubcategories FOREIGN KEY (ExpenseSubcategoryId) REFERENCES ExpenseSubcategories(Id),
+    CONSTRAINT FK_Expenses_RecurrenceRules FOREIGN KEY (RecurrenceRuleId) REFERENCES RecurrenceRules(Id),
+    CONSTRAINT FK_Expenses_PaymentMethods FOREIGN KEY (PaymentMethodId) REFERENCES PaymentMethods(Id),
+    CONSTRAINT FK_Expenses_FinancialAccounts FOREIGN KEY (FinancialAccountId) REFERENCES FinancialAccounts(Id)
+);
+CREATE INDEX IX_Expenses_User_ScheduledDate ON Expenses(UserId, ScheduledDate);
+CREATE INDEX IX_Expenses_User_Status ON Expenses(UserId, Status);
+
+CREATE TABLE Budgets (
+    Id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+    UserId UNIQUEIDENTIFIER NOT NULL,
+    ExpenseCategoryId UNIQUEIDENTIFIER NOT NULL,
+    Name NVARCHAR(120) NOT NULL,
+    Amount DECIMAL(18,2) NOT NULL,
+    PeriodStart DATE NOT NULL,
+    PeriodEnd DATE NOT NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    UpdatedAt DATETIME2 NULL,
+    UpdatedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    IsDeleted BIT NOT NULL DEFAULT 0,
+    CONSTRAINT FK_Budgets_Users FOREIGN KEY (UserId) REFERENCES Users(Id),
+    CONSTRAINT FK_Budgets_ExpenseCategories FOREIGN KEY (ExpenseCategoryId) REFERENCES ExpenseCategories(Id)
+);
+
+CREATE TABLE SavingsGoals (
+    Id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+    UserId UNIQUEIDENTIFIER NOT NULL,
+    Name NVARCHAR(120) NOT NULL,
+    TargetAmount DECIMAL(18,2) NOT NULL,
+    CurrentAmount DECIMAL(18,2) NOT NULL DEFAULT 0,
+    TargetDate DATE NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    UpdatedAt DATETIME2 NULL,
+    UpdatedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    IsDeleted BIT NOT NULL DEFAULT 0,
+    CONSTRAINT FK_SavingsGoals_Users FOREIGN KEY (UserId) REFERENCES Users(Id)
+);
+
+CREATE TABLE Notifications (
+    Id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+    UserId UNIQUEIDENTIFIER NOT NULL,
+    Type NVARCHAR(80) NOT NULL,
+    Title NVARCHAR(180) NOT NULL,
+    Message NVARCHAR(500) NOT NULL,
+    IsRead BIT NOT NULL DEFAULT 0,
+    ReadAt DATETIME2 NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    UpdatedAt DATETIME2 NULL,
+    UpdatedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    IsDeleted BIT NOT NULL DEFAULT 0,
+    CONSTRAINT FK_Notifications_Users FOREIGN KEY (UserId) REFERENCES Users(Id)
+);
+CREATE INDEX IX_Notifications_User_Read ON Notifications(UserId, IsRead);
+
+CREATE TABLE ChecklistItems (
+    Id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+    UserId UNIQUEIDENTIFIER NOT NULL,
+    SourceType NVARCHAR(30) NOT NULL,
+    SourceId UNIQUEIDENTIFIER NOT NULL,
+    DueDate DATE NOT NULL,
+    Status INT NOT NULL,
+    Notes NVARCHAR(500) NOT NULL DEFAULT '',
+    RescheduledDate DATE NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    UpdatedAt DATETIME2 NULL,
+    UpdatedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    IsDeleted BIT NOT NULL DEFAULT 0,
+    CONSTRAINT FK_ChecklistItems_Users FOREIGN KEY (UserId) REFERENCES Users(Id)
+);
+CREATE INDEX IX_ChecklistItems_User_DueDate_Status ON ChecklistItems(UserId, DueDate, Status);
+
+CREATE TABLE ChecklistHistory (
+    Id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+    ChecklistItemId UNIQUEIDENTIFIER NOT NULL,
+    PreviousStatus INT NOT NULL,
+    NewStatus INT NOT NULL,
+    Notes NVARCHAR(500) NOT NULL DEFAULT '',
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    UpdatedAt DATETIME2 NULL,
+    UpdatedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    IsDeleted BIT NOT NULL DEFAULT 0,
+    CONSTRAINT FK_ChecklistHistory_ChecklistItems FOREIGN KEY (ChecklistItemId) REFERENCES ChecklistItems(Id)
+);
+
+CREATE TABLE UserSettings (
+    Id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+    UserId UNIQUEIDENTIFIER NOT NULL,
+    DashboardLayout NVARCHAR(80) NOT NULL DEFAULT 'executive-grid',
+    PreferredPeriod NVARCHAR(20) NOT NULL DEFAULT 'month',
+    CutoffDay SMALLINT NOT NULL DEFAULT 1,
+    ShowChecklistOnHome BIT NOT NULL DEFAULT 1,
+    ShowNotifications BIT NOT NULL DEFAULT 1,
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    UpdatedAt DATETIME2 NULL,
+    UpdatedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    IsDeleted BIT NOT NULL DEFAULT 0,
+    CONSTRAINT FK_UserSettings_Users FOREIGN KEY (UserId) REFERENCES Users(Id)
+);
+
+CREATE TABLE SystemSettings (
+    Id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+    SettingKey NVARCHAR(120) NOT NULL UNIQUE,
+    SettingValue NVARCHAR(500) NOT NULL,
+    Description NVARCHAR(250) NOT NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    UpdatedAt DATETIME2 NULL,
+    UpdatedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    IsDeleted BIT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE DashboardWidgets (
+    Id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+    UserId UNIQUEIDENTIFIER NOT NULL,
+    WidgetCode NVARCHAR(80) NOT NULL,
+    Title NVARCHAR(120) NOT NULL,
+    DisplayOrder INT NOT NULL DEFAULT 1,
+    IsVisible BIT NOT NULL DEFAULT 1,
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    UpdatedAt DATETIME2 NULL,
+    UpdatedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    IsDeleted BIT NOT NULL DEFAULT 0,
+    CONSTRAINT FK_DashboardWidgets_Users FOREIGN KEY (UserId) REFERENCES Users(Id)
+);
+
+CREATE TABLE AuditLogs (
+    Id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+    UserId UNIQUEIDENTIFIER NULL,
+    EntityName NVARCHAR(120) NOT NULL,
+    ActionType NVARCHAR(40) NOT NULL,
+    RecordId NVARCHAR(64) NOT NULL,
+    OldValues NVARCHAR(MAX) NULL,
+    NewValues NVARCHAR(MAX) NULL,
+    IpAddress NVARCHAR(64) NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    CreatedBy UNIQUEIDENTIFIER NULL,
+    UpdatedAt DATETIME2 NULL,
+    UpdatedBy UNIQUEIDENTIFIER NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    IsDeleted BIT NOT NULL DEFAULT 0
+);
+CREATE INDEX IX_AuditLogs_User_Entity ON AuditLogs(UserId, EntityName, CreatedAt DESC);
+
+INSERT INTO Roles (Id, Name, Description) VALUES
+('11111111-1111-1111-1111-111111111111', 'Administrator', 'Administrador global'),
+('22222222-2222-2222-2222-222222222222', 'PrimaryUser', 'Usuario principal'),
+('33333333-3333-3333-3333-333333333333', 'AssociatedUser', 'Usuario asociado');
+
+INSERT INTO IncomeMethods (Id, Name, Description) VALUES
+('44444444-4444-4444-4444-444444444441', 'Transferencia', 'Ingreso por transferencia'),
+('44444444-4444-4444-4444-444444444442', 'Efectivo', 'Ingreso en efectivo');
+
+INSERT INTO PaymentMethods (Id, Name, Description) VALUES
+('55555555-5555-5555-5555-555555555551', 'Tarjeta', 'Pago con tarjeta'),
+('55555555-5555-5555-5555-555555555552', 'Transferencia', 'Pago por transferencia');
+
+INSERT INTO IncomeCategories (Id, OwnerUserId, Name, Description, Color, DisplayOrder) VALUES
+('66666666-6666-6666-6666-666666666661', NULL, 'Salario', 'Ingresos laborales', '#16a34a', 1),
+('66666666-6666-6666-6666-666666666662', NULL, 'Freelance', 'Servicios independientes', '#2563eb', 2);
+
+INSERT INTO ExpenseCategories (Id, OwnerUserId, Name, Description, Color, DisplayOrder) VALUES
+('77777777-7777-7777-7777-777777777771', NULL, 'Hogar', 'Gastos del hogar', '#f97316', 1),
+('77777777-7777-7777-7777-777777777772', NULL, 'Transporte', 'Movilidad', '#8b5cf6', 2);
+
+INSERT INTO ExpenseSubcategories (Id, ExpenseCategoryId, Name, Description, DisplayOrder) VALUES
+('88888888-8888-8888-8888-888888888881', '77777777-7777-7777-7777-777777777771', 'Arriendo', 'Pago de vivienda', 1),
+('88888888-8888-8888-8888-888888888882', '77777777-7777-7777-7777-777777777772', 'Gasolina', 'Combustible', 1);
+
+INSERT INTO SystemSettings (SettingKey, SettingValue, Description) VALUES
+('default_currency', 'COP', 'Moneda principal'),
+('default_timezone', 'America/Bogota', 'Zona horaria base'),
+('dashboard_layout', 'executive-grid', 'Layout inicial del dashboard');
+GO

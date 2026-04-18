@@ -1,0 +1,187 @@
+<section class="page-grid checklist-page-layout">
+  <article class="panel span-2">
+    <div class="panel-heading compact">
+      <div>
+        <h2>Checklist financiero</h2>
+        <p>Consulta ingresos y egresos recurrentes por rango, y separa claramente lo pendiente de lo ya cumplido.</p>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <label>Desde<input type="date" [(ngModel)]="dateFrom" (change)="onDateRangeChange()"></label>
+      <label>Hasta<input type="date" [(ngModel)]="dateTo" (change)="onDateRangeChange()"></label>
+      <div class="filter-actions">
+        <button type="button" class="ghost-btn" (click)="applyCurrentMonth()">Mes actual</button>
+      </div>
+    </div>
+
+    <div class="inline-toast" *ngIf="notification" [class.success]="notification.type === 'success'" [class.error]="notification.type === 'error'">
+      {{ notification.message }}
+    </div>
+
+    <div class="checklist-columns">
+      <section class="checklist-column panel-subsection">
+        <div class="column-heading">
+          <h3>Por marcar</h3>
+          <span>{{ pendingItems.length }} registros</span>
+        </div>
+
+        <div class="loading-list" *ngIf="isLoading">
+          <div class="loading-card" *ngFor="let skeleton of [1,2,3,4]"></div>
+        </div>
+
+        <div class="list checklist-list" *ngIf="!isLoading">
+          <div class="list-row checklist-row" *ngFor="let item of pendingItems" [ngClass]="getSourceClass(item.sourceType)">
+            <div class="checklist-row__accent"></div>
+            <div class="checklist-row__content">
+              <div class="checklist-row__topline">
+                <span class="chip-with-action">
+                  <span class="source-chip" [ngClass]="getSourceClass(item.sourceType)">{{ getSourceLabel(item.sourceType) }}</span>
+                  <button type="button" class="eye-btn" title="Ver detalles" (click)="viewItem(item)">👁</button>
+                </span>
+                <span class="checklist-row__amount">{{ formatCurrency(item.amount) }}</span>
+              </div>
+              <div class="checklist-row__title">
+                <strong [ngClass]="getSourceClass(item.sourceType)">{{ getConcept(item) }}</strong>
+              </div>
+              <small>{{ getDetailLine(item) }}</small>
+            </div>
+            <button type="button" title="Marcar como listo" (click)="requestMarkDone(item)">Listo</button>
+          </div>
+          <div class="empty-state" *ngIf="pendingItems.length === 0">No hay registros pendientes en el rango seleccionado.</div>
+        </div>
+      </section>
+
+      <section class="checklist-column panel-subsection">
+        <div class="column-heading">
+          <h3>Cumplidos</h3>
+          <span>{{ completedItems.length }} registros</span>
+        </div>
+
+        <div class="loading-list" *ngIf="isLoading">
+          <div class="loading-card" *ngFor="let skeleton of [1,2,3]"></div>
+        </div>
+
+        <div class="list checklist-list" *ngIf="!isLoading">
+          <div class="list-row checklist-row completed-row" *ngFor="let item of completedItems" [ngClass]="getSourceClass(item.sourceType)">
+            <div class="checklist-row__accent"></div>
+            <div class="checklist-row__content">
+              <div class="checklist-row__topline">
+                <span class="chip-with-action">
+                  <span class="source-chip" [ngClass]="getSourceClass(item.sourceType)">{{ getSourceLabel(item.sourceType) }}</span>
+                  <button type="button" class="eye-btn" title="Ver detalles" (click)="viewItem(item)">👁</button>
+                </span>
+                <span class="checklist-row__amount">{{ formatCurrency(item.amount) }}</span>
+              </div>
+              <div class="checklist-row__title">
+                <strong [ngClass]="getSourceClass(item.sourceType)">{{ getConcept(item) }}</strong>
+              </div>
+              <small>{{ getDetailLine(item) }}</small>
+            </div>
+          </div>
+          <div class="empty-state" *ngIf="completedItems.length === 0">Aun no hay registros cumplidos en el rango seleccionado.</div>
+        </div>
+      </section>
+    </div>
+  </article>
+</section>
+
+<button type="button" class="floating-add-btn" title="Agregar imprevisto" (click)="openQuickModal()">+</button>
+
+<div class="confirm-backdrop" *ngIf="confirmingItem" (click)="cancelConfirmation()">
+  <div class="confirm-card" (click)="$event.stopPropagation()">
+    <div class="confirm-icon">!</div>
+    <h3>Confirmar accion</h3>
+    <p>Estas a punto de marcar como listo este {{ getSourceLabel(confirmingItem.sourceType).toLowerCase() }}.</p>
+    <strong class="confirm-name">{{ getConcept(confirmingItem) }}</strong>
+    <div class="confirm-fields-grid">
+      <label class="confirm-field">
+        <span>Valor final</span>
+        <input type="number" min="0" step="0.01" [(ngModel)]="editableAmount">
+      </label>
+      <label class="confirm-field">
+        <span>Fecha real</span>
+        <input type="date" [(ngModel)]="editableActualDate">
+      </label>
+    </div>
+    <div class="confirm-meta">
+      <span>Programada: {{ confirmingItem.dueDate }}</span>
+      <span>Valor actual: {{ formatCurrency(confirmingItem.amount) }}</span>
+    </div>
+    <label class="final-occurrence-switch">
+      <input type="checkbox" [(ngModel)]="isFinalOccurrence">
+      <span>
+        <strong>Marcar como ultimo {{ getSourceLabel(confirmingItem.sourceType).toLowerCase() }}</strong>
+        <small>Finaliza la recurrencia en la fecha real confirmada y no vuelve a generar pendientes.</small>
+      </span>
+    </label>
+    <div class="confirm-actions">
+      <button type="button" class="ghost-btn" (click)="cancelConfirmation()">Cancelar</button>
+      <button type="button" (click)="confirmMarkDone()">Si, marcar listo</button>
+    </div>
+  </div>
+</div>
+
+<div class="confirm-backdrop" *ngIf="viewingItem" (click)="closeViewModal()">
+  <div class="confirm-card detail-card" (click)="$event.stopPropagation()">
+    <div class="detail-modal-header">
+      <span class="source-chip" [ngClass]="getSourceClass(viewingItem.sourceType)">{{ getSourceLabel(viewingItem.sourceType) }}</span>
+      <button type="button" class="detail-close-btn" title="Cerrar" (click)="closeViewModal()">X</button>
+    </div>
+    <h3>Detalle del pendiente</h3>
+    <strong class="confirm-name" [ngClass]="getSourceClass(viewingItem.sourceType)">{{ getConcept(viewingItem) }}</strong>
+
+    <div class="detail-grid">
+      <div class="detail-item" *ngFor="let detail of getViewDetails(viewingItem)">
+        <span>{{ detail.label }}</span>
+        <strong>{{ detail.value }}</strong>
+      </div>
+    </div>
+
+    <div class="confirm-actions">
+      <button type="button" (click)="closeViewModal()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="confirm-backdrop" *ngIf="showQuickModal" (click)="cancelQuickModal()">
+  <div class="confirm-card quick-card" (click)="$event.stopPropagation()">
+    <div class="confirm-icon quick-icon quick-title-icon">Agregar imprevisto</div>
+    <p>Registra un imprevisto directamente en el checklist.</p>
+
+    <div class="quick-type-toggle">
+      <button type="button" [class.active]="quickType === 'Expense'" (click)="quickType = 'Expense'">Egreso</button>
+      <button type="button" [class.active]="quickType === 'Income'" (click)="quickType = 'Income'">Ingreso</button>
+    </div>
+
+    <div class="confirm-fields-grid">
+      <label class="confirm-field">
+        <span>Categoria</span>
+        <input type="text" value="Imprevisto" readonly>
+      </label>
+      <label class="confirm-field">
+        <span>Fecha</span>
+        <input type="date" [(ngModel)]="quickDueDate">
+      </label>
+      <label class="confirm-field">
+        <span>Concepto</span>
+        <input type="text" placeholder="Ej. Reparacion, bono, compra urgente" [(ngModel)]="quickConcept">
+      </label>
+      <label class="confirm-field">
+        <span>Valor</span>
+        <input type="number" min="0" step="0.01" placeholder="0" [(ngModel)]="quickAmount">
+      </label>
+    </div>
+
+    <label class="confirm-field">
+      <span>Nota opcional</span>
+      <input type="text" placeholder="Detalle corto del pendiente" [(ngModel)]="quickNotes">
+    </label>
+
+    <div class="confirm-actions">
+      <button type="button" class="ghost-btn" (click)="cancelQuickModal()">Cancelar</button>
+      <button type="button" (click)="createQuickItem()">Agregar</button>
+    </div>
+  </div>
+</div>
+

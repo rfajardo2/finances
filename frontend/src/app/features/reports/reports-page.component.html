@@ -1,0 +1,5 @@
+<section class="page-grid" *ngIf="report">
+  <article class="panel span-2"><h2>Reporte financiero</h2><div class="hero-pills"><span>Ingresos {{ report.totalIncome | currency:'COP':'symbol':'1.0-0' }}</span><span>Egresos {{ report.totalExpense | currency:'COP':'symbol':'1.0-0' }}</span><span>Balance {{ report.netBalance | currency:'COP':'symbol':'1.0-0' }}</span></div></article>
+  <article class="panel"><h3>Ingresos por categoria</h3><div class="list"><div class="list-row" *ngFor="let row of report.incomeRows"><span>{{ row.category }}</span><strong>{{ row.amount | currency:'COP':'symbol':'1.0-0' }}</strong></div></div></article>
+  <article class="panel"><h3>Egresos por categoria</h3><div class="list"><div class="list-row" *ngFor="let row of report.expenseRows"><span>{{ row.category }}</span><strong>{{ row.amount | currency:'COP':'symbol':'1.0-0' }}</strong></div></div></article>
+</section>

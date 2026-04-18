@@ -1,0 +1,35 @@
+<div class="auth-shell">
+  <section class="auth-card wide">
+    <div class="toast" *ngIf="notification" [class.success]="notification.type === 'success'" [class.error-toast]="notification.type === 'error'">
+      <div>
+        <strong>{{ notification.type === 'error' ? 'No se pudo completar el registro' : 'Cuenta creada' }}</strong>
+        <p>{{ notification.message }}</p>
+      </div>
+      <button type="button" class="toast-close" (click)="dismissNotification()">×</button>
+    </div>
+
+    <h1>Crear cuenta</h1>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="grid two">
+        <label>Nombres<input formControlName="firstName"></label>
+        <label>Apellidos<input formControlName="lastName"></label>
+      </div>
+      <div class="grid two">
+        <label>Correo<input formControlName="email" type="email"></label>
+        <label>Telefono<input formControlName="phone"></label>
+      </div>
+      <div class="grid two">
+        <label>
+          Contrasena
+          <div class="password-field">
+            <input formControlName="password" [type]="showPassword ? 'text' : 'password'">
+            <button type="button" class="password-toggle" (click)="togglePasswordVisibility()">{{ showPassword ? 'Ocultar' : 'Mostrar' }}</button>
+          </div>
+        </label>
+        <label>Moneda<input formControlName="preferredCurrency"></label>
+      </div>
+      <button type="submit">Registrarme</button>
+    </form>
+    <a routerLink="/login">Ya tengo cuenta</a>
+  </section>
+</div>

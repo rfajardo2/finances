@@ -1,0 +1,139 @@
+﻿<section class="page-grid split-two incomes-layout">
+  <article class="panel income-form-panel">
+    <div class="panel-heading">
+      <div>
+        <h2>{{ pageTitle }}</h2>
+        <p>{{ pageDescription }}</p>
+      </div>
+      <span class="panel-badge">{{ badgeLabel }}</span>
+    </div>
+
+    <div class="inline-toast" *ngIf="notification" [class.success]="notification.type === 'success'" [class.error]="notification.type === 'error'">
+      {{ notification.message }}
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="save()" class="form-grid stacked-form">
+      <section class="form-section">
+        <div class="section-title">1. Informacion general</div>
+        <div class="grid two">
+          <label *ngIf="!showRecurringSection">Tipo de ingreso<select formControlName="type"><option *ngFor="let item of eventIncomeTypes" [value]="item.value">{{ item.label }}</option></select></label>
+          <label [class.span-two]="showRecurringSection">Categoria<select formControlName="incomeCategoryId"><option value="">Selecciona una categoria</option><option *ngFor="let item of categories" [value]="item.id">{{ item.name }}</option></select></label>
+        </div>
+        <div class="grid two">
+          <label>Concepto<input formControlName="concept"></label>
+          <label>Estado<select formControlName="status"><option *ngFor="let item of statuses" [value]="item.value">{{ item.label }}</option></select></label>
+        </div>
+        <label>Descripcion<textarea formControlName="description" rows="3"></textarea></label>
+      </section>
+
+      <section class="form-section">
+        <div class="section-title">2. Configuracion financiera</div>
+        <div class="grid three">
+          <label>Monto<input formControlName="amount" type="number"></label>
+          <label>Valor recibido<input formControlName="receivedAmount" type="number"></label>
+          <label>Metodo de ingreso<select formControlName="incomeMethodId"><option value="">Sin metodo</option><option *ngFor="let item of incomeMethods" [value]="item.id">{{ item.name }}</option></select></label>
+        </div>
+        <div class="grid three">
+          <label>Cuenta o fuente<select formControlName="financialAccountId"><option value="">Sin cuenta</option><option *ngFor="let item of financialAccounts" [value]="item.id">{{ item.name }} - {{ item.accountType }}</option></select></label>
+          <label>Fecha programada<input formControlName="scheduledDate" type="date"></label>
+          <label>Fecha real<input formControlName="actualDate" type="date"></label>
+        </div>
+        <div class="grid two">
+          <label>Etiquetas<input formControlName="tags" placeholder="nomina, hogar, principal"></label>
+          <label>Observaciones<input formControlName="notes"></label>
+        </div>
+      </section>
+
+      <section class="form-section" *ngIf="showRecurringSection" formGroupName="recurrence">
+        <div class="section-title">3. Regla del ingreso fijo</div>
+        <div class="grid three">
+          <label>Frecuencia<select formControlName="frequency"><option *ngFor="let item of frequencies" [value]="item.value">{{ item.label }}</option></select></label>
+          <label>Intervalo<input formControlName="interval" type="number" min="1"></label>
+          <label *ngIf="form.get('recurrence.frequency')?.value === 'Monthly'">Regla mensual<select formControlName="executionRule"><option *ngFor="let item of monthlyRuleOptions" [value]="item.value">{{ item.label }}</option></select></label>
+          <label *ngIf="form.get('recurrence.frequency')?.value !== 'Monthly'">Regla de repeticion<input formControlName="executionRule" placeholder="Cada lunes, cada 15 dias, etc."></label>
+        </div>
+        <div class="grid three">
+          <label *ngIf="showMonthlyDayInput">Dia de ejecucion<input formControlName="dayOfMonth" type="number" min="1" max="31"></label>
+          <label>Fecha inicio de recurrencia<input formControlName="startDate" type="date"></label>
+          <label>Fecha fin de recurrencia<input formControlName="endDate" type="date"></label>
+        </div>
+        <div class="grid two" *ngIf="form.get('recurrence.frequency')?.value === 'Weekly'">
+          <label>Dias de semana<input formControlName="daysOfWeek" placeholder="Monday,Wednesday,Friday"></label>
+          <label>Descripcion de regla<input formControlName="executionRule" placeholder="Cada lunes y jueves"></label>
+        </div>
+        <div class="grid two" *ngIf="form.get('recurrence.frequency')?.value === 'Custom'">
+          <label>Unidad personalizada<select formControlName="customIntervalUnit"><option *ngFor="let unit of customUnits" [value]="unit">{{ unit }}</option></select></label>
+          <label>Regla personalizada<input formControlName="executionRule" placeholder="Cada 3 semanas, dia 15, etc."></label>
+        </div>
+      </section>
+
+      <section class="form-section" *ngIf="showRecurringSection" formGroupName="recurrence">
+        <div class="section-title">4. Calendario, checklist y notificaciones</div>
+        <div class="grid three toggles-grid">
+          <label class="switch-card"><input formControlName="autoGeneratePendingOccurrences" type="checkbox"><span>Generar pendientes automaticos</span></label>
+          <label class="switch-card"><input formControlName="includeInCalendar" type="checkbox"><span>Aparecer en calendario</span></label>
+          <label class="switch-card"><input formControlName="includeInChecklist" type="checkbox"><span>Aparecer en checklist</span></label>
+        </div>
+        <div class="grid three toggles-grid single-row">
+          <label class="switch-card"><input formControlName="generateNotification" type="checkbox"><span>Generar notificacion</span></label>
+        </div>
+      </section>
+
+      <div class="form-actions">
+        <button type="submit">{{ editingId ? 'Guardar cambios' : (showRecurringSection ? 'Registrar ingreso fijo' : 'Registrar ingreso') }}</button>
+        <button type="button" class="ghost-btn" *ngIf="editingId" (click)="cancelEdit()">Cancelar edicion</button>
+      </div>
+    </form>
+  </article>
+
+  <article class="panel income-list-panel">
+    <div class="panel-heading compact">
+      <div>
+        <h3>Listado</h3>
+        <p>{{ items.length }} {{ showRecurringSection ? 'ingresos recurrentes' : 'ingresos eventuales' }} registrados</p>
+      </div>
+    </div>
+    <div class="list income-list">
+      <article class="income-card" *ngFor="let item of items" (click)="edit(item)" tabindex="0">
+        <div class="income-card__top">
+          <div>
+            <strong>{{ item.concept }}</strong>
+            <small>{{ item.categoryName }} - {{ getTypeLabel(item.type) }}</small>
+          </div>
+          <div class="income-card__amount-actions">
+            <span class="amount-chip">{{ item.amount | currency:'COP':'symbol':'1.0-0' }}</span>
+            <button type="button" class="delete-btn" title="Eliminar ingreso" (click)="requestDelete(item, $event)">Eliminar</button>
+          </div>
+        </div>
+        <div class="income-card__meta">
+          <span>{{ getStatusLabel(item.status) }}</span>
+          <span>{{ item.scheduledDate }}</span>
+          <span>{{ item.incomeMethodName || 'Sin metodo' }}</span>
+          <span>{{ item.financialAccountName || 'Sin cuenta' }}</span>
+        </div>
+        <div class="income-card__recurrence" *ngIf="item.isRecurrent && item.recurrence">
+          <span class="recurrence-chip">{{ getFrequencyLabel(item.recurrence.frequency) }}</span>
+          <small>
+            {{ item.recurrence.executionRule === 'LastDayOfMonth' ? 'Ultimo dia del mes' : ('Dia ' + (item.recurrence.dayOfMonth || '-')) }}
+            - Inicio {{ item.recurrence.startDate }}
+          </small>
+        </div>
+      </article>
+      <div class="empty-state" *ngIf="items.length === 0">Aun no hay {{ showRecurringSection ? 'ingresos recurrentes' : 'ingresos eventuales' }} registrados para este usuario.</div>
+    </div>
+  </article>
+</section>
+
+<div class="delete-backdrop" *ngIf="deletingItem" (click)="cancelDelete()">
+  <div class="delete-card" (click)="$event.stopPropagation()">
+    <div class="delete-icon">!</div>
+    <h3>Confirmar eliminacion</h3>
+    <p>Estas a punto de eliminar este ingreso. Los pendientes no cumplidos del checklist tambien se retiraran.</p>
+    <strong>{{ deletingItem.concept }}</strong>
+    <small>{{ deletingItem.amount | currency:'COP':'symbol':'1.0-0' }} - {{ deletingItem.scheduledDate }}</small>
+    <div class="delete-actions">
+      <button type="button" class="ghost-btn" (click)="cancelDelete()">Cancelar</button>
+      <button type="button" class="danger-btn" (click)="confirmDelete()">Si, eliminar</button>
+    </div>
+  </div>
+</div>

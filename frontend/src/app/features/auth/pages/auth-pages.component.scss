@@ -1,0 +1,16 @@
+.auth-shell { min-height: 100vh; display: grid; place-items: center; background: linear-gradient(140deg, #0f172a, #1e293b 40%, #0f766e 100%); padding: 2rem; }
+.auth-card { position: relative; width: min(460px, 100%); background: rgba(255,255,255,0.96); color: #0f172a; padding: 2rem; border-radius: 28px; box-shadow: 0 30px 60px rgba(15,23,42,.35); }
+.auth-card.wide { width: min(680px, 100%); }
+form { display: grid; gap: 1rem; margin: 1.5rem 0; }
+.grid.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+label { display: grid; gap: .5rem; font-size: .9rem; color: #334155; }
+input { width: 100%; border: 1px solid #cbd5e1; border-radius: 14px; padding: .9rem 1rem; }
+button { border: none; border-radius: 14px; padding: 1rem; background: linear-gradient(135deg, #0ea5e9, #16a34a); color: white; font-weight: 700; }
+.password-field { position: relative; display: flex; align-items: center; }
+.password-field input { padding-right: 6.5rem; }
+.password-toggle { position: absolute; right: .4rem; padding: .55rem .8rem; border-radius: 10px; background: #e2e8f0; color: #0f172a; font-size: .75rem; font-weight: 700; }
+.toast { position: absolute; top: -1.25rem; right: -1.25rem; left: auto; display: flex; align-items: start; justify-content: space-between; gap: 1rem; width: min(360px, calc(100vw - 3rem)); padding: 1rem 1.1rem; border-radius: 20px; box-shadow: 0 22px 45px rgba(15,23,42,.24); background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; }
+.toast.success { background: #ecfdf5; border-color: #86efac; color: #166534; }
+.toast p { margin-top: .35rem; font-size: .9rem; line-height: 1.4; }
+.toast-close { background: transparent; color: inherit; padding: 0; margin: 0; width: 1.75rem; min-width: 1.75rem; height: 1.75rem; display: grid; place-items: center; font-size: 1.15rem; font-weight: 900; line-height: 1; cursor: pointer; }
+@media (max-width: 720px) { .grid.two { grid-template-columns: 1fr; } .toast { right: 0; left: 0; top: -4.5rem; width: auto; } }

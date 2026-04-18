@@ -1,0 +1,349 @@
+.page-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.page-grid.split-two {
+  grid-template-columns: minmax(0, 1.2fr) minmax(360px, .8fr);
+}
+
+.metric-card,
+.panel,
+.hero-card {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 24px;
+  padding: 1.4rem;
+  backdrop-filter: blur(14px);
+}
+
+.form-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+label {
+  display: grid;
+  gap: .45rem;
+  color: var(--text-muted);
+}
+
+input,
+select,
+button,
+textarea {
+  border-radius: 14px;
+  border: 1px solid var(--input-border);
+  padding: .9rem 1rem;
+  background: var(--input-bg);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 88px;
+}
+
+button {
+  background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+  border: none;
+  font-weight: 700;
+  color: white;
+}
+
+.incomes-layout {
+  align-items: start;
+}
+
+.panel-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+.panel-heading.compact {
+  margin-bottom: .8rem;
+}
+
+.panel-heading p {
+  color: var(--text-secondary);
+  margin-top: .35rem;
+}
+
+.panel-badge {
+  align-self: start;
+  padding: .6rem .85rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent-start) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-start) 24%, transparent);
+  color: var(--accent-info);
+  font-size: .82rem;
+}
+
+.stacked-form {
+  gap: 1.2rem;
+}
+
+.form-section {
+  padding: 1rem;
+  border-radius: 20px;
+  background: var(--surface-soft);
+  border: 1px solid color-mix(in srgb, var(--panel-border) 70%, transparent);
+}
+
+.section-title {
+  font-weight: 700;
+  margin-bottom: .9rem;
+  color: var(--text-primary);
+}
+
+.grid.two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.grid.three {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.toggles-inline,
+.toggles-grid {
+  align-items: center;
+}
+
+.switch-line {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  padding: .9rem 1rem;
+  border-radius: 16px;
+  background: var(--surface-1);
+}
+
+.switch-line input,
+.switch-card input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent-end);
+}
+
+.switch-card {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: 1rem;
+  border-radius: 16px;
+  background: var(--surface-1);
+  min-height: 62px;
+}
+
+.form-actions {
+  display: flex;
+  gap: .75rem;
+}
+
+.ghost-btn {
+  background: transparent;
+  border: 1px solid var(--input-border);
+  color: var(--text-primary);
+}
+
+.income-list {
+  gap: 1rem;
+}
+
+.income-card {
+  text-align: left;
+  padding: 1rem;
+  border-radius: 18px;
+  background: var(--surface-3);
+  display: grid;
+  gap: .75rem;
+  cursor: pointer;
+  border: 1px solid transparent;
+  color: var(--text-primary);
+}
+
+.income-card:hover {
+  border-color: color-mix(in srgb, var(--accent-start) 26%, transparent);
+}
+
+.income-card__top,
+.income-card__meta,
+.income-card__recurrence {
+  display: flex;
+  justify-content: space-between;
+  gap: .75rem;
+  flex-wrap: wrap;
+}
+
+.income-card__amount-actions {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.income-card__top strong {
+  display: block;
+  font-size: 1rem;
+  color: var(--text-primary);
+}
+
+.income-card__top small,
+.income-card__recurrence small,
+.income-card__meta span {
+  color: var(--text-secondary);
+}
+
+.amount-chip,
+.recurrence-chip {
+  padding: .45rem .75rem;
+  border-radius: 999px;
+  background: var(--success-soft);
+  color: var(--success-text);
+  border: 1px solid color-mix(in srgb, var(--success) 24%, transparent);
+  font-weight: 700;
+}
+
+.recurrence-chip {
+  background: color-mix(in srgb, var(--accent-start) 12%, transparent);
+  color: var(--accent-info);
+  border-color: color-mix(in srgb, var(--accent-start) 24%, transparent);
+}
+
+.expense-amount-chip {
+  background: var(--danger-soft);
+  color: var(--danger-text);
+  border-color: color-mix(in srgb, var(--danger) 24%, transparent);
+}
+
+.delete-btn {
+  padding: .48rem .72rem;
+  border-radius: 999px;
+  background: var(--danger-soft);
+  color: var(--danger-text);
+  border: 1px solid color-mix(in srgb, var(--danger) 28%, transparent);
+  font-size: .78rem;
+}
+
+.delete-btn:hover {
+  background: color-mix(in srgb, var(--danger) 20%, transparent);
+}
+
+.delete-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background: rgba(2, 6, 23, .68);
+  backdrop-filter: blur(7px);
+}
+
+.delete-card {
+  width: min(440px, 100%);
+  display: grid;
+  gap: .85rem;
+  justify-items: center;
+  text-align: center;
+  padding: 1.5rem;
+  border-radius: 24px;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  box-shadow: 0 22px 70px rgba(0, 0, 0, .34);
+}
+
+.delete-icon {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--danger);
+  color: white;
+  font-size: 1.6rem;
+  font-weight: 900;
+}
+
+.delete-card p,
+.delete-card small {
+  color: var(--text-secondary);
+}
+
+.delete-card strong {
+  color: var(--text-primary);
+  font-size: 1.05rem;
+}
+
+.delete-actions {
+  display: flex;
+  gap: .75rem;
+  justify-content: center;
+  margin-top: .4rem;
+}
+
+.danger-btn {
+  background: linear-gradient(135deg, #ef4444, #b91c1c);
+}
+
+.empty-state {
+  padding: 1rem;
+  border-radius: 18px;
+  background: var(--surface-empty);
+  color: var(--text-secondary);
+}
+
+.inline-toast {
+  padding: .9rem 1rem;
+  border-radius: 16px;
+  margin-bottom: 1rem;
+  font-weight: 600;
+}
+
+.inline-toast.success {
+  background: var(--success-soft);
+  color: var(--success-text);
+  border: 1px solid color-mix(in srgb, var(--success) 24%, transparent);
+}
+
+.inline-toast.error {
+  background: var(--warning-soft);
+  color: var(--warning-text);
+  border: 1px solid color-mix(in srgb, var(--warning-text) 24%, transparent);
+}
+
+.span-two {
+  grid-column: span 2;
+}
+
+.single-row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 1280px) {
+  .page-grid.split-two {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .grid.two,
+  .grid.three,
+  .form-actions {
+    grid-template-columns: 1fr;
+    display: grid;
+  }
+
+  .panel-heading {
+    flex-direction: column;
+  }
+}

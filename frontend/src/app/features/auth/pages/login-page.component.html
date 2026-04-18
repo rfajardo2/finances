@@ -1,0 +1,26 @@
+<div class="auth-shell">
+  <section class="auth-card">
+    <div class="toast" *ngIf="notification" [class.success]="notification.type === 'success'" [class.error-toast]="notification.type === 'error'">
+      <div>
+        <strong>{{ notification.type === 'error' ? 'No se pudo iniciar sesion' : 'Operacion exitosa' }}</strong>
+        <p>{{ notification.message }}</p>
+      </div>
+      <button type="button" class="toast-close" (click)="dismissNotification()">×</button>
+    </div>
+
+    <h1>Bienvenido</h1>
+    <p>Ingresa para administrar ingresos, egresos y control programado.</p>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <label>Correo<input formControlName="email" type="email"></label>
+      <label>
+        Contrasena
+        <div class="password-field">
+          <input formControlName="password" [type]="showPassword ? 'text' : 'password'">
+          <button type="button" class="password-toggle" (click)="togglePasswordVisibility()">{{ showPassword ? 'Ocultar' : 'Mostrar' }}</button>
+        </div>
+      </label>
+      <button type="submit">Entrar</button>
+    </form>
+    <a routerLink="/register">Crear cuenta</a>
+  </section>
+</div>

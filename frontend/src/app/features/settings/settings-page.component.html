@@ -1,0 +1,94 @@
+<section class="panel api-connection-panel">
+  <div class="api-connection-header">
+    <div>
+      <p class="eyebrow">Conexion a servicios</p>
+      <h2>API de Finances Platform</h2>
+      <p class="muted-copy">Configura la URL base que usaran la web y la futura APK. Para ngrok o Cloudflare Tunnel pega la URL publica HTTPS y el sistema agregara <strong>/api</strong> si hace falta.</p>
+    </div>
+    <span class="connection-chip">{{ apiConnectionForm.value.mode }}</span>
+  </div>
+
+  <div class="notice success" *ngIf="apiConfigMessage">{{ apiConfigMessage }}</div>
+  <div class="notice danger" *ngIf="apiConfigError">{{ apiConfigError }}</div>
+
+  <form [formGroup]="apiConnectionForm" class="api-connection-grid">
+    <label>Tipo de conexion
+      <select formControlName="mode">
+        <option value="local">Local</option>
+        <option value="tunnel">Tunel publico</option>
+        <option value="production">Produccion</option>
+      </select>
+    </label>
+    <label>URL base de la API
+      <input formControlName="apiUrl" placeholder="https://tu-tunel.ngrok-free.app/api">
+    </label>
+    <div class="api-connection-actions">
+      <button type="button" (click)="testApiConnection()" [disabled]="testingApiConnection">{{ testingApiConnection ? 'Probando...' : 'Probar conexion' }}</button>
+      <button type="button" (click)="saveApiConnection()">Guardar conexion</button>
+      <button type="button" class="secondary-action" (click)="resetApiConnection()">Restablecer local</button>
+    </div>
+  </form>
+</section>
+
+<section class="page-grid split-two">
+  <article class="panel">
+    <h2>{{ formTitle }}</h2>
+    <div class="hero-pills" *ngIf="settings"><span>Layout {{ settings.dashboardLayout }}</span><span>Periodo {{ settings.preferredPeriod }}</span><span>Corte {{ settings.cutoffDay }}</span></div>
+    <div class="notice success" *ngIf="message">{{ message }}</div>
+    <div class="notice danger" *ngIf="error">{{ error }}</div>
+    <form [formGroup]="userForm" (ngSubmit)="saveUser()" class="form-grid">
+      <label>Nombres<input formControlName="firstName"></label>
+      <label>Apellidos<input formControlName="lastName"></label>
+      <label>Correo<input formControlName="email"></label>
+      <label>Telefono<input formControlName="phone"></label>
+      <label>Clave
+        <span class="settings-password-field">
+          <input formControlName="password" [type]="showPassword ? 'text' : 'password'" [placeholder]="selectedUser ? 'Dejar vacio para conservar la clave actual' : ''">
+          <button type="button" class="password-toggle" (click)="togglePasswordVisibility()">{{ showPassword ? 'Ocultar' : 'Mostrar' }}</button>
+        </span>
+      </label>
+      <label>Moneda<input formControlName="preferredCurrency"></label>
+      <label>Zona horaria<input formControlName="timeZone"></label>
+      <label>Usuario principal<input formControlName="primaryUserId" placeholder="Opcional para usuarios no administradores"></label>
+      <label>Estado
+        <select formControlName="status">
+          <option value="Active">Activo</option>
+          <option value="Inactive">Inactivo</option>
+          <option value="Locked">Bloqueado</option>
+        </select>
+      </label>
+      <label>Rol
+        <select formControlName="role">
+          <option value="Administrator">Administrador</option>
+          <option value="PrimaryUser">Usuario</option>
+        </select>
+      </label>
+      <button type="submit">{{ selectedUser ? 'Guardar cambios' : 'Crear usuario asociado' }}</button>
+      <button type="button" class="secondary-action" *ngIf="selectedUser" (click)="clearSelection()">Cancelar edicion</button>
+    </form>
+  </article>
+  <article class="panel">
+    <h3>Usuarios visibles</h3>
+    <p class="muted-copy">Como administrador puedes ver y modificar la informacion segura de los usuarios registrados.</p>
+    <div class="list user-admin-list">
+      <div class="list-row user-admin-card" *ngFor="let user of users">
+        <div class="user-admin-card__header">
+          <div>
+            <strong>{{ user.firstName }} {{ user.lastName }}</strong>
+            <small>{{ user.email }}</small>
+          </div>
+          <button type="button" class="compact-action" (click)="editUser(user)">Editar</button>
+          <button type="button" class="compact-action compact-action--danger" (click)="deleteUser(user)">Eliminar</button>
+        </div>
+        <div class="user-admin-card__grid">
+          <span><small>Telefono</small>{{ user.phone || 'Sin telefono' }}</span>
+          <span><small>Rol</small>{{ roleText(user) }}</span>
+          <span><small>Estado</small>{{ user.status }}</span>
+          <span><small>Moneda</small>{{ user.preferredCurrency || 'COP' }}</span>
+          <span><small>Zona horaria</small>{{ user.timeZone || 'America/Bogota' }}</span>
+          <span><small>Usuario principal</small>{{ user.primaryUserId || 'No aplica' }}</span>
+        </div>
+      </div>
+    </div>
+  </article>
+</section>

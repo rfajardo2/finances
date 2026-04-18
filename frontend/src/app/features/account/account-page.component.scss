@@ -1,0 +1,209 @@
+.account-page {
+  padding: 1.5rem;
+  border-radius: 28px;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+}
+
+.account-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.account-header h2 {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.account-header p {
+  margin: .35rem 0 0;
+  color: var(--text-secondary);
+}
+
+.ghost-button {
+  border: 1px solid var(--panel-border);
+  background: var(--surface-1);
+  color: var(--text-primary);
+  border-radius: 14px;
+  padding: .85rem 1rem;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+
+.account-loading,
+.account-grid {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.account-grid {
+  grid-template-columns: minmax(320px, 1.2fr) minmax(260px, 1fr);
+}
+
+.account-hero {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent-start) 25%, transparent), color-mix(in srgb, var(--accent-end) 18%, transparent));
+}
+
+.card-panel {
+  border-radius: 24px;
+  background: var(--surface-1);
+  border: 1px solid var(--panel-border);
+  padding: 1.35rem;
+}
+
+.card-panel h3 {
+  margin: 0 0 1rem;
+  font-size: 1.2rem;
+}
+
+.account-avatar {
+  width: 76px;
+  height: 76px;
+  border-radius: 24px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--accent-end), var(--accent-start));
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.account-kicker {
+  font-size: .78rem;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  color: var(--text-secondary);
+}
+
+.account-hero__content h3 {
+  margin: .3rem 0;
+  font-size: 1.7rem;
+}
+
+.account-hero__content p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.info-grid--single {
+  grid-template-columns: 1fr;
+}
+
+.info-item {
+  display: grid;
+  gap: .35rem;
+  padding: 1rem;
+  border-radius: 18px;
+  background: var(--surface-2);
+  border: 1px solid var(--panel-border);
+}
+
+.label {
+  font-size: .82rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--text-secondary);
+}
+
+.role-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: .4rem .75rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent-start) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-start) 28%, transparent);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.account-role-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin-top: .85rem;
+}
+
+.account-role-list--compact {
+  margin-top: 0;
+}
+
+.account-error {
+  display: grid;
+  gap: .4rem;
+  padding: 1rem 1.1rem;
+  border-radius: 18px;
+  background: color-mix(in srgb, #ef4444 12%, var(--surface-1));
+  border: 1px solid color-mix(in srgb, #ef4444 32%, transparent);
+  color: var(--text-primary);
+}
+
+.account-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.account-skeleton {
+  min-height: 180px;
+  border-radius: 22px;
+  background: linear-gradient(90deg, var(--surface-1), var(--surface-2), var(--surface-1));
+  background-size: 200% 100%;
+  animation: account-skeleton 1.3s linear infinite;
+}
+
+.account-skeleton--hero {
+  min-height: 170px;
+}
+
+.mono {
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: .92rem;
+  word-break: break-all;
+}
+
+@keyframes account-skeleton {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@media (max-width: 1100px) {
+  .account-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .account-page {
+    padding: 1rem;
+  }
+
+  .account-header {
+    flex-direction: column;
+  }
+
+  .info-grid,
+  .account-skeleton-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .account-hero {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
