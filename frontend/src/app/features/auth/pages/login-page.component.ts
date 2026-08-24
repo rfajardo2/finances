@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { ApiEndpointService } from '../../../core/services/api-endpoint.service';
 
 @Component({
   selector: 'app-login-page',
@@ -11,21 +12,42 @@ import { AuthService } from '../../../core/services/auth.service';
 })
 export class LoginPageComponent {
   showPassword = false;
+  showApiConfig = false;
   notification: { type: 'error' | 'success'; message: string; } | null = null;
   private notificationTimeoutId: ReturnType<typeof setTimeout> | null = null;
   readonly form = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', Validators.required]
   });
+  readonly apiForm = this.fb.group({
+    apiUrl: ['']
+  });
 
   constructor(
     private readonly fb: FormBuilder,
     private readonly authService: AuthService,
-    private readonly router: Router
-  ) {}
+    private readonly router: Router,
+    private readonly endpoints: ApiEndpointService
+  ) {
+    this.apiForm.patchValue({ apiUrl: this.endpoints.getConfig().apiUrl.replace(/\/api$/, '') });
+  }
 
   togglePasswordVisibility(): void {
     this.showPassword = !this.showPassword;
+  }
+
+  toggleApiConfig(): void {
+    this.showApiConfig = !this.showApiConfig;
+  }
+
+  saveApiConfig(): void {
+    const apiUrl = this.apiForm.value.apiUrl || '';
+    this.endpoints.saveConfig({
+      mode: apiUrl.includes('localhost') ? 'local' : 'tunnel',
+      apiUrl
+    });
+    this.showNotification('success', 'Conexion de API guardada. Ahora puedes iniciar sesion.');
+    this.showApiConfig = false;
   }
 
   dismissNotification(): void {

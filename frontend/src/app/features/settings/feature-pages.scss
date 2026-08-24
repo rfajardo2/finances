@@ -50,4 +50,74 @@ button:disabled { opacity: .65; cursor: wait; }
 .bar i { background: #22c55e; }
 .bar b { background: #0ea5e9; }
 @media (max-width: 1200px) { .page-grid, .page-grid.split-two { grid-template-columns: 1fr; } .span-2 { grid-column: span 1; } }
-@media (max-width: 640px) { .color-field, .api-connection-grid { grid-template-columns: 1fr; } .color-preview { width: 100%; } .api-connection-header { flex-direction: column; } }
+@media (max-width: 760px) {
+  .page-grid,
+  .page-grid.split-two {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .panel,
+  .api-connection-panel {
+    border-radius: 22px;
+    padding: 1rem;
+  }
+
+  .api-connection-header {
+    flex-direction: column;
+  }
+
+  .api-connection-grid,
+  .color-field,
+  .user-admin-card__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .api-connection-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  input,
+  select,
+  button {
+    min-width: 0;
+    width: 100%;
+    padding: .82rem .9rem;
+    font-size: .94rem;
+  }
+
+  .settings-password-field input {
+    padding-right: 5.8rem;
+  }
+
+  .password-toggle {
+    width: auto;
+    padding: .48rem .7rem;
+  }
+
+  .user-admin-list {
+    max-height: none;
+    overflow: visible;
+    padding-right: 0;
+  }
+
+  .user-admin-card__header {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .compact-action {
+    width: 100%;
+  }
+
+  .color-preview {
+    width: 100%;
+  }
+}
+
+@media (max-width: 430px) {
+  .hero-pills span {
+    width: 100%;
+  }
+}

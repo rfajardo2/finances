@@ -1,11 +1,11 @@
-<div class="auth-shell">
+﻿<div class="auth-shell">
   <section class="auth-card">
     <div class="toast" *ngIf="notification" [class.success]="notification.type === 'success'" [class.error-toast]="notification.type === 'error'">
       <div>
         <strong>{{ notification.type === 'error' ? 'No se pudo iniciar sesion' : 'Operacion exitosa' }}</strong>
         <p>{{ notification.message }}</p>
       </div>
-      <button type="button" class="toast-close" (click)="dismissNotification()">�</button>
+      <button type="button" class="toast-close" (click)="dismissNotification()">×</button>
     </div>
 
     <h1>Bienvenido</h1>
@@ -21,6 +21,19 @@
       </label>
       <button type="submit">Entrar</button>
     </form>
-    <a routerLink="/register">Crear cuenta</a>
+    <div class="auth-actions">
+      <a routerLink="/register">Crear cuenta</a>
+      <button type="button" class="link-button" (click)="toggleApiConfig()">Configurar API</button>
+    </div>
+
+    <section class="api-login-config" *ngIf="showApiConfig" [formGroup]="apiForm">
+      <label>
+        URL publica de la API
+        <input formControlName="apiUrl" placeholder="https://tu-tunel.ngrok-free.dev">
+      </label>
+      <button type="button" (click)="saveApiConfig()">Guardar conexion</button>
+      <small>Usa la URL HTTPS de ngrok o del servidor. El sistema agregara /api automaticamente.</small>
+    </section>
   </section>
 </div>
+

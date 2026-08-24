@@ -540,40 +540,96 @@ button {
 }
 
 @media (max-width: 760px) {
+  .page-grid,
+  .page-grid.split-two,
+  .checklist-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .panel,
+  .panel-subsection {
+    border-radius: 22px;
+    padding: 1rem;
+  }
+
+  .panel-heading.compact h2 {
+    font-size: 1.35rem;
+    line-height: 1.15;
+  }
+
+  .panel-heading.compact p {
+    font-size: .92rem;
+  }
+
+  .filter-bar {
+    grid-template-columns: 1fr;
+    gap: .8rem;
+  }
+
+  input,
+  select,
+  button {
+    min-width: 0;
+    width: 100%;
+    padding: .82rem .9rem;
+  }
+
   .list-row,
   .calendar-row,
   .checklist-row,
-  .column-heading,
+  .column-heading {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: .85rem;
+  }
+
+  .checklist-row {
+    padding: .9rem;
+  }
+
+  .checklist-row__topline {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+
+  .chip-with-action {
+    justify-content: space-between;
+  }
+
+  .checklist-row__amount {
+    font-size: 1rem;
+  }
+
   .confirm-fields-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .85rem;
-}
+    grid-template-columns: 1fr;
+  }
 
-.confirm-field {
-  display: grid;
-  gap: .45rem;
-  text-align: left;
-}
+  .confirm-field {
+    display: grid;
+    gap: .45rem;
+    text-align: left;
+  }
 
-.confirm-field span {
-  font-size: .9rem;
-  font-weight: 600;
-  color: var(--text-primary);
-}
+  .confirm-field span {
+    font-size: .9rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
 
-.confirm-field input {
-  width: 100%;
-}
+  .confirm-field input {
+    width: 100%;
+  }
 
-.confirm-meta {
-  display: grid;
-  gap: .35rem;
-  margin-top: .35rem;
-  color: var(--text-secondary);
-}
+  .confirm-meta {
+    display: grid;
+    gap: .35rem;
+    margin-top: .35rem;
+    color: var(--text-secondary);
+  }
 
-.confirm-actions {
+  .confirm-actions {
     flex-direction: column;
     align-items: flex-start;
   }
@@ -585,6 +641,16 @@ button {
 
   .confirm-card {
     text-align: left;
+    max-height: 88vh;
+    overflow: auto;
+  }
+
+  .floating-add-btn {
+    right: 1rem;
+    bottom: 1rem;
+    width: 58px;
+    height: 58px;
+    font-size: 1.7rem;
   }
 }
 

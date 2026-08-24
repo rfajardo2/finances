@@ -379,6 +379,178 @@ button {
   }
 }
 
+@media (max-width: 760px) {
+  .page-grid,
+  .calendar-page-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .panel {
+    padding: .9rem;
+    border-radius: 22px;
+  }
+
+  .panel-heading.compact h2 {
+    font-size: 1.28rem;
+    line-height: 1.12;
+  }
+
+  .panel-heading.compact p {
+    font-size: .88rem;
+  }
+
+  .calendar-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: .65rem;
+    padding: .45rem;
+    margin: .4rem -.1rem .75rem;
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--panel-bg) 86%, transparent);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(16px);
+  }
+
+  .calendar-nav {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr) 38px;
+    gap: .35rem;
+  }
+
+  .calendar-nav h3 {
+    font-size: 1rem;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .ghost-btn,
+  .icon-btn {
+    min-height: 38px;
+    padding: .55rem .7rem;
+    border-radius: 14px;
+  }
+
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    font-size: 1.1rem;
+  }
+
+  .calendar-weekdays {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: .28rem;
+    overflow: visible;
+  }
+
+  .calendar-weekdays span {
+    font-size: .62rem;
+    letter-spacing: .06em;
+  }
+
+  .calendar-grid,
+  .loading-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: .28rem;
+    overflow: visible;
+  }
+
+  .calendar-cell {
+    min-height: 86px;
+    padding: .38rem;
+    border-radius: 13px;
+    gap: .28rem;
+    align-content: start;
+  }
+
+  .calendar-cell:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .calendar-cell__day-number {
+    font-size: .82rem;
+  }
+
+  .calendar-cell__badge {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 .25rem;
+    font-size: .58rem;
+  }
+
+  .calendar-cell__counts {
+    gap: .16rem;
+  }
+
+  .count-pill {
+    gap: .2rem;
+    font-size: 9px;
+  }
+
+  .count-pill span,
+  .count-pill strong {
+    font-size: 9px;
+    line-height: 1.05;
+  }
+
+  .day-detail-panel {
+    order: 2;
+  }
+
+  .day-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .metric-chip {
+    padding: .85rem;
+    border-radius: 16px;
+  }
+
+  .metric-chip strong {
+    font-size: 1.25rem;
+  }
+
+  .day-event-card {
+    padding: .85rem;
+    border-radius: 16px;
+  }
+}
+
+@media (max-width: 430px) {
+  .panel {
+    padding: .75rem;
+  }
+
+  .calendar-cell {
+    min-height: 76px;
+    padding: .32rem;
+    border-radius: 12px;
+  }
+
+  .calendar-cell__header {
+    gap: .2rem;
+  }
+
+  .count-pill {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+
+  .count-pill span,
+  .count-pill strong {
+    font-size: 8.5px;
+  }
+
+  .day-metrics {
+    grid-template-columns: 1fr;
+  }
+}
+
 
 
 

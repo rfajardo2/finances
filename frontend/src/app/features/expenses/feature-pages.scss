@@ -336,6 +336,37 @@ button {
 }
 
 @media (max-width: 760px) {
+  .page-grid,
+  .page-grid.split-two {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .panel,
+  .metric-card,
+  .hero-card {
+    border-radius: 22px;
+    padding: 1rem;
+  }
+
+  .panel-heading {
+    margin-bottom: .9rem;
+  }
+
+  .panel-heading h2 {
+    font-size: 1.35rem;
+    line-height: 1.15;
+  }
+
+  .panel-heading p {
+    font-size: .9rem;
+  }
+
+  .panel-badge {
+    padding: .45rem .7rem;
+    font-size: .74rem;
+  }
+
   .grid.two,
   .grid.three,
   .form-actions {
@@ -345,5 +376,56 @@ button {
 
   .panel-heading {
     flex-direction: column;
+  }
+
+  .form-section {
+    padding: .85rem;
+    border-radius: 18px;
+  }
+
+  input,
+  select,
+  button,
+  textarea {
+    min-width: 0;
+    width: 100%;
+    padding: .82rem .9rem;
+    font-size: .94rem;
+  }
+
+  .span-two {
+    grid-column: span 1;
+  }
+
+  .switch-card {
+    min-height: auto;
+    padding: .85rem;
+  }
+
+  .income-list-panel {
+    order: 2;
+  }
+
+  .income-card {
+    padding: .9rem;
+    border-radius: 16px;
+  }
+
+  .income-card__top,
+  .income-card__meta,
+  .income-card__recurrence {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: .55rem;
+  }
+
+  .income-card__amount-actions {
+    justify-content: start;
+  }
+
+  .delete-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    width: 100%;
   }
 }

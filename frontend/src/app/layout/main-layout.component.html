@@ -32,10 +32,10 @@
             <span class="nav-chevron" *ngIf="!sidebarCollapsed">{{ incomesExpanded ? 'v' : '>' }}</span>
           </button>
 
-          <div class="nav-submenu" *ngIf="incomesExpanded && !sidebarCollapsed">
-            <a *ngFor="let item of incomesMenu" [routerLink]="item.route" routerLinkActive="active">
+          <div class="nav-submenu" *ngIf="incomesExpanded && (!sidebarCollapsed || isMobileViewport)">
+            <a *ngFor="let item of incomesMenu" [routerLink]="item.route" routerLinkActive="active" [attr.title]="sidebarCollapsed ? item.label : null">
               <span class="nav-submenu-icon">{{ item.icon }}</span>
-              <span>{{ item.label }}</span>
+              <span class="nav-submenu-label">{{ item.label }}</span>
             </a>
           </div>
         </div>
@@ -49,10 +49,10 @@
             <span class="nav-chevron" *ngIf="!sidebarCollapsed">{{ expensesExpanded ? 'v' : '>' }}</span>
           </button>
 
-          <div class="nav-submenu" *ngIf="expensesExpanded && !sidebarCollapsed">
-            <a *ngFor="let item of expensesMenu" [routerLink]="item.route" routerLinkActive="active">
+          <div class="nav-submenu" *ngIf="expensesExpanded && (!sidebarCollapsed || isMobileViewport)">
+            <a *ngFor="let item of expensesMenu" [routerLink]="item.route" routerLinkActive="active" [attr.title]="sidebarCollapsed ? item.label : null">
               <span class="nav-submenu-icon">{{ item.icon }}</span>
-              <span>{{ item.label }}</span>
+              <span class="nav-submenu-label">{{ item.label }}</span>
             </a>
           </div>
         </div>
@@ -66,10 +66,10 @@
             <span class="nav-chevron" *ngIf="!sidebarCollapsed">{{ settingsExpanded ? 'v' : '>' }}</span>
           </button>
 
-          <div class="nav-submenu" *ngIf="settingsExpanded && !sidebarCollapsed">
-            <a *ngFor="let item of settingsMenu" [routerLink]="item.route" routerLinkActive="active">
+          <div class="nav-submenu" *ngIf="settingsExpanded && (!sidebarCollapsed || isMobileViewport)">
+            <a *ngFor="let item of settingsMenu" [routerLink]="item.route" routerLinkActive="active" [attr.title]="sidebarCollapsed ? item.label : null">
               <span class="nav-submenu-icon">{{ item.icon }}</span>
-              <span>{{ item.label }}</span>
+              <span class="nav-submenu-label">{{ item.label }}</span>
             </a>
           </div>
         </div>

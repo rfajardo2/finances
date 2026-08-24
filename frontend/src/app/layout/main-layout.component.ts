@@ -1,6 +1,7 @@
 ﻿import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../core/services/auth.service';
+import { HostListener } from '@angular/core';
 
 @Component({
   selector: 'app-main-layout',
@@ -35,7 +36,9 @@ export class MainLayoutComponent implements OnInit {
   expensesExpanded = true;
   settingsExpanded = true;
   sidebarCollapsed = false;
+  isMobileViewport = false;
   currentTheme: 'dark' | 'light' = 'light';
+  private readonly mobileBreakpoint = 760;
 
   constructor(public readonly authService: AuthService, private readonly router: Router) {}
 
@@ -43,6 +46,12 @@ export class MainLayoutComponent implements OnInit {
     const savedTheme = localStorage.getItem('finances_theme');
     this.currentTheme = savedTheme === 'dark' ? 'dark' : 'light';
     this.applyTheme();
+    this.syncSidebarForViewport();
+  }
+
+  @HostListener('window:resize')
+  onWindowResize(): void {
+    this.syncSidebarForViewport();
   }
 
   get isIncomesSectionActive(): boolean {
@@ -76,7 +85,7 @@ export class MainLayoutComponent implements OnInit {
   }
 
   toggleIncomesMenu(): void {
-    if (this.sidebarCollapsed) {
+    if (this.sidebarCollapsed && !this.isMobileViewport) {
       this.sidebarCollapsed = false;
       return;
     }
@@ -84,7 +93,7 @@ export class MainLayoutComponent implements OnInit {
   }
 
   toggleExpensesMenu(): void {
-    if (this.sidebarCollapsed) {
+    if (this.sidebarCollapsed && !this.isMobileViewport) {
       this.sidebarCollapsed = false;
       return;
     }
@@ -92,7 +101,7 @@ export class MainLayoutComponent implements OnInit {
   }
 
   toggleSettingsMenu(): void {
-    if (this.sidebarCollapsed) {
+    if (this.sidebarCollapsed && !this.isMobileViewport) {
       this.sidebarCollapsed = false;
       return;
     }
@@ -110,5 +119,12 @@ export class MainLayoutComponent implements OnInit {
 
   private applyTheme(): void {
     document.documentElement.setAttribute('data-theme', this.currentTheme);
+  }
+
+  private syncSidebarForViewport(): void {
+    this.isMobileViewport = typeof window !== 'undefined' && window.innerWidth <= this.mobileBreakpoint;
+    if (this.isMobileViewport) {
+      this.sidebarCollapsed = true;
+    }
   }
 }

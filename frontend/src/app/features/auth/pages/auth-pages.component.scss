@@ -9,6 +9,11 @@ button { border: none; border-radius: 14px; padding: 1rem; background: linear-gr
 .password-field { position: relative; display: flex; align-items: center; }
 .password-field input { padding-right: 6.5rem; }
 .password-toggle { position: absolute; right: .4rem; padding: .55rem .8rem; border-radius: 10px; background: #e2e8f0; color: #0f172a; font-size: .75rem; font-weight: 700; }
+.auth-actions { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.link-button { padding: 0; background: transparent; color: #0f766e; font-weight: 800; text-decoration: underline; cursor: pointer; }
+.api-login-config { margin-top: 1.25rem; padding: 1rem; border-radius: 18px; background: #f8fafc; border: 1px solid #cbd5e1; display: grid; gap: .85rem; }
+.api-login-config button { padding: .85rem 1rem; }
+.api-login-config small { color: #64748b; line-height: 1.4; }
 .toast { position: absolute; top: -1.25rem; right: -1.25rem; left: auto; display: flex; align-items: start; justify-content: space-between; gap: 1rem; width: min(360px, calc(100vw - 3rem)); padding: 1rem 1.1rem; border-radius: 20px; box-shadow: 0 22px 45px rgba(15,23,42,.24); background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; }
 .toast.success { background: #ecfdf5; border-color: #86efac; color: #166534; }
 .toast p { margin-top: .35rem; font-size: .9rem; line-height: 1.4; }

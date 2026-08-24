@@ -855,3 +855,294 @@ button {
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 760px) {
+  .page-grid,
+  .dashboard-page {
+    gap: .9rem;
+  }
+
+  .metric-card,
+  .panel,
+  .hero-card {
+    border-radius: 20px;
+    padding: 1rem;
+  }
+
+  .dashboard-filter-panel {
+    gap: 1rem;
+  }
+
+  .dashboard-filter-panel h3,
+  .panel-heading h3 {
+    font-size: 1.15rem;
+  }
+
+  .dashboard-filter-panel p,
+  .panel-heading p {
+    font-size: .95rem;
+    line-height: 1.35;
+  }
+
+  .dashboard-filters {
+    gap: .7rem;
+  }
+
+  .dashboard-filters input,
+  .ghost-action-btn {
+    width: 100%;
+    min-height: 48px;
+  }
+
+  .executive-hero,
+  .dashboard-content-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .9rem;
+  }
+
+  .dashboard-hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: auto;
+    padding-top: 4.4rem;
+    gap: 1rem;
+  }
+
+  .carousel-floating-controls {
+    top: .85rem;
+    right: .85rem;
+    left: auto;
+    width: auto;
+    justify-content: flex-end;
+    gap: .55rem;
+    padding: .35rem;
+  }
+
+  .carousel-dots {
+    gap: .35rem;
+  }
+
+  .carousel-dots button {
+    width: 8px;
+    height: 8px;
+  }
+
+  .carousel-dots button.active {
+    width: 22px;
+  }
+
+  .carousel-nav {
+    width: 36px;
+    height: 36px;
+    font-size: 1.35rem;
+  }
+
+  .hero-copy {
+    max-width: none;
+    gap: .7rem;
+  }
+
+  .hero-copy h2 {
+    font-size: clamp(2.1rem, 13vw, 3rem);
+    line-height: .95;
+    letter-spacing: -.04em;
+  }
+
+  .hero-copy p {
+    font-size: .98rem;
+    line-height: 1.35;
+  }
+
+  .health-row {
+    gap: .55rem;
+  }
+
+  .hero-summary-card {
+    gap: .65rem;
+  }
+
+  .hero-summary-card div {
+    padding: .9rem;
+    border-radius: 16px;
+  }
+
+  .comparison-card {
+    padding: .9rem;
+    border-radius: 18px;
+  }
+
+  .comparison-ratio {
+    display: grid;
+    gap: .35rem;
+  }
+
+  .comparison-ratio strong {
+    font-size: 2.55rem;
+  }
+
+  .comparison-track {
+    height: 15px;
+  }
+
+  .kpi-strip {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .85rem;
+  }
+
+  .metric-card {
+    min-height: 112px;
+    align-items: center;
+  }
+
+  .metric-card strong {
+    font-size: clamp(1.55rem, 9vw, 2rem);
+  }
+
+  .trend-panel {
+    overflow: hidden;
+  }
+
+  .trend-heading {
+    display: grid;
+  }
+
+  .chart-legend {
+    margin-top: .25rem;
+  }
+
+  .bars {
+    display: flex;
+    grid-template-columns: unset;
+    min-height: 260px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: .85rem;
+    padding: .5rem .15rem .8rem;
+    scroll-snap-type: x proximity;
+  }
+
+  .bar {
+    flex: 0 0 142px;
+    min-width: 142px;
+    scroll-snap-align: start;
+  }
+
+  .bar-columns {
+    min-height: 170px;
+  }
+
+  .movement-summary,
+  .movement-row {
+    border-radius: 16px;
+  }
+
+  .movement-row {
+    display: grid;
+    gap: .75rem;
+  }
+
+  .movement-row strong {
+    justify-self: start;
+  }
+
+  .movement-detail-panel {
+    gap: .8rem;
+  }
+
+  .movement-detail-panel .panel-heading {
+    display: grid;
+  }
+
+  .movement-count {
+    justify-self: start;
+  }
+
+  .movement-detail-table {
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    display: grid;
+    gap: .75rem;
+  }
+
+  .movement-detail-head {
+    display: none;
+  }
+
+  .movement-detail-row {
+    min-width: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: .7rem;
+    padding: 1rem;
+    border: 1px solid var(--panel-border);
+    border-radius: 18px;
+    background: var(--surface-soft);
+  }
+
+  .movement-detail-row > span,
+  .movement-detail-row > div,
+  .movement-detail-row > strong {
+    min-width: 0;
+  }
+
+  .detail-date::before {
+    content: 'Fecha programada';
+    display: block;
+    margin-bottom: .2rem;
+    color: var(--text-muted);
+    font-size: .72rem;
+    font-weight: 900;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .detail-concept strong {
+    white-space: normal;
+  }
+
+  .detail-concept::before {
+    content: 'Concepto';
+    display: block;
+    margin-bottom: .2rem;
+    color: var(--text-muted);
+    font-size: .72rem;
+    font-weight: 900;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .status-pill,
+  .detail-amount {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 430px) {
+  .dashboard-filter-panel,
+  .financial-gauge-panel,
+  .trend-panel,
+  .movements-panel,
+  .movement-detail-panel {
+    padding: .95rem;
+  }
+
+  .dashboard-hero {
+    padding: 4.2rem .95rem 1rem;
+  }
+
+  .carousel-floating-controls {
+    right: .7rem;
+  }
+
+  .hero-summary-card div,
+  .comparison-footer,
+  .movement-summary {
+    display: grid;
+    gap: .35rem;
+  }
+
+  .bar {
+    flex-basis: 128px;
+    min-width: 128px;
+  }
+}
