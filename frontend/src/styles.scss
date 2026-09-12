@@ -73,3 +73,15 @@ body { color: var(--text-primary); transition: background .2s ease, color .2s ea
 h1, h2, h3, p { margin: 0; }
 a { color: inherit; }
 button, input, select, textarea { font: inherit; }
+
+.mat-mdc-progress-spinner {
+  --mdc-circular-progress-active-indicator-color: var(--accent-start);
+}
+
+.mat-mdc-snack-bar-container {
+  --mdc-snackbar-container-color: var(--text-primary);
+  --mdc-snackbar-supporting-text-color: var(--app-bg);
+}
+
+.app-snackbar-success .mdc-snackbar__surface { background: var(--success) !important; }
+.app-snackbar-error .mdc-snackbar__surface { background: var(--danger) !important; }

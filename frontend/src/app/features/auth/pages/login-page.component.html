@@ -11,15 +11,27 @@
     <h1>Bienvenido</h1>
     <p>Ingresa para administrar ingresos, egresos y control programado.</p>
     <form [formGroup]="form" (ngSubmit)="submit()">
-      <label>Correo<input formControlName="email" type="email"></label>
+      <label>
+        Correo
+        <input formControlName="email" type="email" [class.invalid]="form.controls.email.invalid && form.controls.email.touched">
+        <small class="field-error" *ngIf="form.controls.email.invalid && form.controls.email.touched">
+          {{ form.controls.email.errors?.['required'] ? 'El correo es obligatorio.' : 'Ingresa un correo valido.' }}
+        </small>
+      </label>
       <label>
         Contrasena
         <div class="password-field">
-          <input formControlName="password" [type]="showPassword ? 'text' : 'password'">
-          <button type="button" class="password-toggle" (click)="togglePasswordVisibility()">{{ showPassword ? 'Ocultar' : 'Mostrar' }}</button>
+          <input formControlName="password" [type]="showPassword ? 'text' : 'password'" [class.invalid]="form.controls.password.invalid && form.controls.password.touched">
+          <button type="button" class="password-toggle" (click)="togglePasswordVisibility()" [attr.aria-label]="showPassword ? 'Ocultar contrasena' : 'Mostrar contrasena'">
+            <mat-icon>{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
         </div>
+        <small class="field-error" *ngIf="form.controls.password.invalid && form.controls.password.touched">La contrasena es obligatoria.</small>
       </label>
-      <button type="submit">Entrar</button>
+      <button type="submit" [disabled]="loading" class="submit-button">
+        <mat-spinner *ngIf="loading" diameter="20"></mat-spinner>
+        <span>{{ loading ? 'Ingresando...' : 'Entrar' }}</span>
+      </button>
     </form>
     <div class="auth-actions">
       <a routerLink="/register">Crear cuenta</a>

@@ -5,30 +5,50 @@
         <strong>{{ notification.type === 'error' ? 'No se pudo completar el registro' : 'Cuenta creada' }}</strong>
         <p>{{ notification.message }}</p>
       </div>
-      <button type="button" class="toast-close" (click)="dismissNotification()">×</button>
+      <button type="button" class="toast-close" (click)="dismissNotification()">Ã—</button>
     </div>
 
     <h1>Crear cuenta</h1>
     <form [formGroup]="form" (ngSubmit)="submit()">
       <div class="grid two">
-        <label>Nombres<input formControlName="firstName"></label>
-        <label>Apellidos<input formControlName="lastName"></label>
+        <label>
+          Nombres
+          <input formControlName="firstName" [class.invalid]="form.controls.firstName.invalid && form.controls.firstName.touched">
+          <small class="field-error" *ngIf="form.controls.firstName.invalid && form.controls.firstName.touched">Obligatorio.</small>
+        </label>
+        <label>
+          Apellidos
+          <input formControlName="lastName" [class.invalid]="form.controls.lastName.invalid && form.controls.lastName.touched">
+          <small class="field-error" *ngIf="form.controls.lastName.invalid && form.controls.lastName.touched">Obligatorio.</small>
+        </label>
       </div>
       <div class="grid two">
-        <label>Correo<input formControlName="email" type="email"></label>
+        <label>
+          Correo
+          <input formControlName="email" type="email" [class.invalid]="form.controls.email.invalid && form.controls.email.touched">
+          <small class="field-error" *ngIf="form.controls.email.invalid && form.controls.email.touched">
+            {{ form.controls.email.errors?.['required'] ? 'El correo es obligatorio.' : 'Ingresa un correo valido.' }}
+          </small>
+        </label>
         <label>Telefono<input formControlName="phone"></label>
       </div>
       <div class="grid two">
         <label>
           Contrasena
           <div class="password-field">
-            <input formControlName="password" [type]="showPassword ? 'text' : 'password'">
-            <button type="button" class="password-toggle" (click)="togglePasswordVisibility()">{{ showPassword ? 'Ocultar' : 'Mostrar' }}</button>
+            <input formControlName="password" [type]="showPassword ? 'text' : 'password'" [class.invalid]="form.controls.password.invalid && form.controls.password.touched">
+            <button type="button" class="password-toggle" (click)="togglePasswordVisibility()" [attr.aria-label]="showPassword ? 'Ocultar contrasena' : 'Mostrar contrasena'">
+              <mat-icon>{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
           </div>
+          <small class="field-error" *ngIf="form.controls.password.invalid && form.controls.password.touched">La contrasena es obligatoria.</small>
         </label>
         <label>Moneda<input formControlName="preferredCurrency"></label>
       </div>
-      <button type="submit">Registrarme</button>
+      <button type="submit" [disabled]="loading" class="submit-button">
+        <mat-spinner *ngIf="loading" diameter="20"></mat-spinner>
+        <span>{{ loading ? 'Creando cuenta...' : 'Registrarme' }}</span>
+      </button>
     </form>
     <a routerLink="/login">Ya tengo cuenta</a>
   </section>

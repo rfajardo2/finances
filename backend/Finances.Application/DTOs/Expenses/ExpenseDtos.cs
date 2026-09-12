@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Finances.Domain.Enums;
 
 namespace Finances.Application.DTOs.Expenses;
@@ -43,10 +44,10 @@ public class CreateExpenseDto
     public ExpenseType Type { get; set; }
     public Guid ExpenseCategoryId { get; set; }
     public Guid? ExpenseSubcategoryId { get; set; }
-    public string Concept { get; set; } = string.Empty;
+    [Required, StringLength(200)] public string Concept { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
-    public decimal Amount { get; set; }
-    public decimal PaidAmount { get; set; }
+    [Range(0.01, double.MaxValue, ErrorMessage = "El monto debe ser mayor a 0.")] public decimal Amount { get; set; }
+    [Range(0, double.MaxValue)] public decimal PaidAmount { get; set; }
     public DateOnly ScheduledDate { get; set; }
     public DateOnly? ActualDate { get; set; }
     public MovementStatus Status { get; set; } = MovementStatus.Pending;

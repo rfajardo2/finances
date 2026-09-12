@@ -13,6 +13,7 @@ import { ApiEndpointService } from '../../../core/services/api-endpoint.service'
 export class LoginPageComponent {
   showPassword = false;
   showApiConfig = false;
+  loading = false;
   notification: { type: 'error' | 'success'; message: string; } | null = null;
   private notificationTimeoutId: ReturnType<typeof setTimeout> | null = null;
   readonly form = this.fb.group({
@@ -68,15 +69,20 @@ export class LoginPageComponent {
   }
 
   submit(): void {
-    if (this.form.invalid) {
-      this.showNotification('error', 'Completa correo y contrasena antes de continuar.');
+    if (this.form.invalid || this.loading) {
+      this.form.markAllAsTouched();
+      if (this.form.invalid) {
+        this.showNotification('error', 'Completa correo y contrasena antes de continuar.');
+      }
       return;
     }
 
     this.dismissNotification();
+    this.loading = true;
     this.authService.login(this.form.getRawValue() as { email: string; password: string; }).subscribe({
       next: () => this.router.navigate(['/dashboard']),
       error: (err) => {
+        this.loading = false;
         this.showNotification(
           'error',
           err.error?.message ?? 'No fue posible iniciar sesion. Verifica tus credenciales o la conexion con la API.'

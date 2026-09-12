@@ -564,7 +564,7 @@ public sealed class DashboardService(FinancesDbContext dbContext, ICurrentUserSe
                 Notes = x.Note
             })
             .ToArray();
-        var previousCard = await BuildPeriodCardAsync("previous", "Periodo anterior", "Mismo rango calculado hacia atras.", previousStart, previousEnd, false, cancellationToken);
+        var previousCard = await BuildPeriodCardAsync(current.UserId, incomes, "previous", "Periodo anterior", "Mismo rango calculado hacia atras.", previousStart, previousEnd, false, cancellationToken);
         var currentCard = new DashboardPeriodCardDto
         {
             Kind = "current",
@@ -578,7 +578,7 @@ public sealed class DashboardService(FinancesDbContext dbContext, ICurrentUserSe
             PendingIncome = budgetedIncome,
             PendingExpense = budgetedExpense
         };
-        var projectedCard = await BuildPeriodCardAsync("projected", "Periodo estimado", "Mismo rango proyectado hacia adelante.", nextStart, nextEnd, true, cancellationToken);
+        var projectedCard = await BuildPeriodCardAsync(current.UserId, incomes, "projected", "Periodo estimado", "Mismo rango proyectado hacia adelante.", nextStart, nextEnd, true, cancellationToken);
         return new DashboardSummaryDto
         {
             TotalIncome = confirmedIncome,
@@ -595,14 +595,12 @@ public sealed class DashboardService(FinancesDbContext dbContext, ICurrentUserSe
         };
     }
 
-    private async Task<DashboardPeriodCardDto> BuildPeriodCardAsync(string kind, string title, string subtitle, DateOnly from, DateOnly to, bool projected, CancellationToken cancellationToken)
+    private async Task<DashboardPeriodCardDto> BuildPeriodCardAsync(Guid userId, IReadOnlyCollection<Income> incomes, string kind, string title, string subtitle, DateOnly from, DateOnly to, bool projected, CancellationToken cancellationToken)
     {
-        var current = currentUserService.GetCurrentUser();
-        var incomes = await incomeRepository.GetProjectedByUserAsync(current.UserId, cancellationToken);
         var projectedIncomes = RecurrenceProjection.Expand(incomes, from, to).ToArray();
-        var expenses = await dbContext.Expenses.Where(x => x.UserId == current.UserId && !x.IsDeleted && x.ScheduledDate >= from && x.ScheduledDate <= to).ToListAsync(cancellationToken);
+        var expenses = await dbContext.Expenses.Where(x => x.UserId == userId && !x.IsDeleted && x.ScheduledDate >= from && x.ScheduledDate <= to).ToListAsync(cancellationToken);
         var checklistItems = await dbContext.ChecklistItems
-            .Where(x => x.UserId == current.UserId && !x.IsDeleted && x.DueDate >= from && x.DueDate <= to)
+            .Where(x => x.UserId == userId && !x.IsDeleted && x.DueDate >= from && x.DueDate <= to)
             .ToListAsync(cancellationToken);
         var incomeAmountLookup = incomes.ToDictionary(x => x.Id, x => x.ReceivedAmount > 0 ? x.ReceivedAmount : x.Amount);
         var checklistExpenseIds = checklistItems

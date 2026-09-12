@@ -21,9 +21,9 @@ public sealed class CategoriesController(ICategoryService categoryService) : Con
 
     [HttpPost("income")]
     public async Task<ActionResult<ApiResponse<IncomeCategoryDto>>> CreateIncome(CreateCategoryDto request, CancellationToken cancellationToken)
-        => Ok(ApiResponse<IncomeCategoryDto>.Ok(await categoryService.CreateIncomeCategoryAsync(request, cancellationToken), "CategorÌa creada."));
+        => Ok(ApiResponse<IncomeCategoryDto>.Ok(await categoryService.CreateIncomeCategoryAsync(request, cancellationToken), "Categor√≠a creada."));
 
     [HttpPost("expense")]
     public async Task<ActionResult<ApiResponse<ExpenseCategoryDto>>> CreateExpense(CreateCategoryDto request, CancellationToken cancellationToken)
-        => Ok(ApiResponse<ExpenseCategoryDto>.Ok(await categoryService.CreateExpenseCategoryAsync(request, cancellationToken), "CategorÌa creada."));
+        => Ok(ApiResponse<ExpenseCategoryDto>.Ok(await categoryService.CreateExpenseCategoryAsync(request, cancellationToken), "Categor√≠a creada."));
 }

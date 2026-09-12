@@ -113,8 +113,8 @@ public sealed class AuthService(IUserRepository userRepository, IPasswordHasher 
 
     public async Task<AuthResponseDto> LoginAsync(LoginRequestDto request, CancellationToken cancellationToken = default)
     {
-        var user = await userRepository.GetByEmailAsync(request.Email.Trim().ToLowerInvariant(), cancellationToken) ?? throw new UnauthorizedAccessException("Credenciales inválidas.");
-        if (!passwordHasher.Verify(request.Password, user.PasswordHash)) throw new UnauthorizedAccessException("Credenciales inválidas.");
+        var user = await userRepository.GetByEmailAsync(request.Email.Trim().ToLowerInvariant(), cancellationToken) ?? throw new UnauthorizedAccessException("Credenciales invÃ¡lidas.");
+        if (!passwordHasher.Verify(request.Password, user.PasswordHash)) throw new UnauthorizedAccessException("Credenciales invÃ¡lidas.");
         await EnsureKnownAdministratorRoleAsync(user, cancellationToken);
         var roles = user.UserRoles.Select(x => x.Role.Name).ToArray();
         return BuildResponse(user, roles);
@@ -171,7 +171,7 @@ public sealed class UserService(IUserRepository userRepository, ICurrentUserServ
     public async Task<UserDto> CreateUserAsync(CreateUserDto request, CancellationToken cancellationToken = default)
     {
         var current = currentUserService.GetCurrentUser();
-        var role = await dbContext.Roles.FirstAsync(x => x.Name == UserRoleType.AssociatedUser.ToString(), cancellationToken);
+        var role = await dbContext.Roles.FirstAsync(x => x.Name == request.Role.ToString(), cancellationToken);
         var user = new User
         {
             FirstName = request.FirstName,
@@ -216,8 +216,7 @@ public sealed class UserService(IUserRepository userRepository, ICurrentUserServ
             user.PasswordHash = passwordHasher.Hash(request.Password);
         }
 
-        var targetRoleType = request.Role == UserRoleType.Administrator ? UserRoleType.Administrator : UserRoleType.PrimaryUser;
-        var targetRole = await dbContext.Roles.FirstAsync(x => x.Name == targetRoleType.ToString(), cancellationToken);
+        var targetRole = await dbContext.Roles.FirstAsync(x => x.Name == request.Role.ToString(), cancellationToken);
         dbContext.UserRoles.RemoveRange(user.UserRoles);
         user.UserRoles.Clear();
         user.UserRoles.Add(new UserRole { UserId = user.Id, RoleId = targetRole.Id, Role = targetRole });

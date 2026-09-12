@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Finances.Domain.Enums;
 
 namespace Finances.Application.DTOs.Incomes;
@@ -42,10 +43,10 @@ public class CreateIncomeDto
 {
     public IncomeType Type { get; set; }
     public Guid IncomeCategoryId { get; set; }
-    public string Concept { get; set; } = string.Empty;
+    [Required, StringLength(200)] public string Concept { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
-    public decimal Amount { get; set; }
-    public decimal ReceivedAmount { get; set; }
+    [Range(0.01, double.MaxValue, ErrorMessage = "El monto debe ser mayor a 0.")] public decimal Amount { get; set; }
+    [Range(0, double.MaxValue)] public decimal ReceivedAmount { get; set; }
     public DateOnly ScheduledDate { get; set; }
     public DateOnly? ActualDate { get; set; }
     public MovementStatus Status { get; set; } = MovementStatus.Pending;

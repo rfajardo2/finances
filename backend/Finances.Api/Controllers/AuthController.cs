@@ -15,5 +15,5 @@ public sealed class AuthController(IAuthService authService) : ControllerBase
 
     [HttpPost("login")]
     public async Task<ActionResult<ApiResponse<AuthResponseDto>>> Login(LoginRequestDto request, CancellationToken cancellationToken)
-        => Ok(ApiResponse<AuthResponseDto>.Ok(await authService.LoginAsync(request, cancellationToken), "SesiÛn iniciada."));
+        => Ok(ApiResponse<AuthResponseDto>.Ok(await authService.LoginAsync(request, cancellationToken), "Sesi√≥n iniciada."));
 }

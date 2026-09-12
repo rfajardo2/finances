@@ -30,7 +30,13 @@ export class AuthService {
 
   getSession(): AuthResponse | null {
     const raw = localStorage.getItem(this.sessionKey);
-    return raw ? JSON.parse(raw) as AuthResponse : null;
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw) as AuthResponse;
+    } catch {
+      this.logout();
+      return null;
+    }
   }
 
   isAuthenticated(): boolean {

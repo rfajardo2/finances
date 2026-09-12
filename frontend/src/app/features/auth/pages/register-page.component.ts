@@ -11,6 +11,7 @@ import { AuthService } from '../../../core/services/auth.service';
 })
 export class RegisterPageComponent {
   showPassword = false;
+  loading = false;
   notification: { type: 'error' | 'success'; message: string; } | null = null;
   private notificationTimeoutId: ReturnType<typeof setTimeout> | null = null;
   readonly form = this.fb.group({
@@ -52,18 +53,23 @@ export class RegisterPageComponent {
   }
 
   submit(): void {
-    if (this.form.invalid) {
-      this.showNotification('error', 'Completa los campos obligatorios para crear la cuenta.');
+    if (this.form.invalid || this.loading) {
+      this.form.markAllAsTouched();
+      if (this.form.invalid) {
+        this.showNotification('error', 'Completa los campos obligatorios para crear la cuenta.');
+      }
       return;
     }
 
     this.dismissNotification();
+    this.loading = true;
     this.authService.register(this.form.getRawValue()).subscribe({
       next: () => {
         this.showNotification('success', 'Cuenta creada correctamente. Ahora puedes iniciar sesion.');
         setTimeout(() => this.router.navigate(['/login']), 900);
       },
       error: (err) => {
+        this.loading = false;
         this.showNotification(
           'error',
           err.error?.message ?? 'No fue posible registrar la cuenta en este momento.'
